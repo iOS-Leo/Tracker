@@ -14,13 +14,4 @@ struct Tracker {
       let color: UIColor
       let schedule: [Int] 
       let isHabit: Bool
-      
-      init(id: UUID = UUID(), title: String, emoji: String, color: UIColor, schedule: [Int], isHabit: Bool) {
-          self.id = id
-          self.title = title
-          self.emoji = emoji
-          self.color = color
-          self.schedule = schedule
-          self.isHabit = isHabit
-      }
 }
