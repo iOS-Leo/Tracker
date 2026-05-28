@@ -30,7 +30,5 @@ class ViewController: UITabBarController {
         tabBar.tintColor = .blue
         tabBar.unselectedItemTintColor = .gray
     }
-    
-    
 }
 

@@ -10,6 +10,7 @@ import UIKit
 
 final class TrackerViewController: UIViewController {
     
+    // MARK: - UI Elements
     private lazy var headerLabel: UILabel = {
         let label = UILabel()
         label.text = "Трекеры"
@@ -67,16 +68,23 @@ final class TrackerViewController: UIViewController {
         return label
     }()
     
+    // MARK: - Data Models
+    private var categories: [TrackerCategory] = []
+    private var completedTrackers: [TrackerRecord] = []
+    
+    // MARK: - Lifecycle
     override func viewDidLoad() {
         view.backgroundColor = .white
         setupView()
         setupConstraints()
     }
     
+    // MARK: - Actions
     @objc private func addTapped() {
         
     }
     
+    // MARK: - Setup Methods
     private func setupView() {
         view.addSubview(headerLabel)
         view.addSubview(addButton)
