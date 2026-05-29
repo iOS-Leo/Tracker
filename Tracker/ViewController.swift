@@ -16,16 +16,18 @@ class ViewController: UITabBarController {
     
     private func setupTabBar() {
         let trackerVC = TrackerViewController()
-        trackerVC.tabBarItem = UITabBarItem(title: "Трекеры",
-                                            image: UIImage(resource: .trackerIV),
-                                            tag: 0)
+        let trackerNavigationController = UINavigationController(rootViewController: trackerVC)
+        trackerNavigationController.tabBarItem = UITabBarItem(title: "Трекеры",
+                                                              image: UIImage(resource: .trackerIV),
+                                                              tag: 0)
         
         let statsVC = StatisticViewController()
-        statsVC.tabBarItem = UITabBarItem(title: "Статистика",
-                                          image: UIImage(resource: .statsIV),
-                                           tag: 1)
+        let statsNavigationController = UINavigationController(rootViewController: statsVC)
+        statsNavigationController.tabBarItem = UITabBarItem(title: "Статистика",
+                                                            image: UIImage(resource: .statsIV),
+                                                            tag: 1)
         
-        viewControllers = [trackerVC, statsVC]
+        viewControllers = [trackerNavigationController, statsNavigationController]
         
         tabBar.tintColor = .blue
         tabBar.unselectedItemTintColor = .gray
