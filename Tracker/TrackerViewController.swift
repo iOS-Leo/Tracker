@@ -19,12 +19,20 @@ final class TrackerViewController: UIViewController {
         return picker
     }()
     
-    private lazy var searchBar: UISearchBar = {
-        let bar = UISearchBar()
-        bar.placeholder = "Поиск"
-        bar.searchTextField.backgroundColor = .search
-        bar.translatesAutoresizingMaskIntoConstraints = false
-        return bar
+    private lazy var addButton: UIBarButtonItem = {
+        let button = UIButton(type: .system)
+        button.setImage(UIImage(systemName: "plus"), for: .normal)
+        button.tintColor = .black
+        button.addTarget(self, action: #selector(addTapped), for: .touchUpInside)
+
+        return UIBarButtonItem(customView: button)
+    }()
+    
+    private lazy var searchController: UISearchController = {
+        let searchController = UISearchController(searchResultsController: nil)
+        searchController.searchBar.placeholder = "Поиск"
+        searchController.obscuresBackgroundDuringPresentation = false
+        return searchController
     }()
     
     private lazy var emptyStateView: UIView = {
@@ -65,6 +73,7 @@ final class TrackerViewController: UIViewController {
     
     // MARK: - Lifecycle
     override func viewDidLoad() {
+        super.viewDidLoad()
         
         setupNavigationBar()
         setupView()
@@ -73,7 +82,10 @@ final class TrackerViewController: UIViewController {
     
     // MARK: - Actions
     @objc private func addTapped() {
+        let createTrackerVC = CreateTrackerViewController()
         
+        createTrackerVC.modalPresentationStyle = .pageSheet
+        present(createTrackerVC, animated: true, completion: nil)
     }
     
     @objc private func datePickerValueChanged(_ sender: UIDatePicker) {
@@ -84,7 +96,6 @@ final class TrackerViewController: UIViewController {
     // MARK: - Setup Methods
     private func setupView() {
         view.addSubview(collectionView)
-        view.addSubview(searchBar)
         view.addSubview(emptyStateView)
         
         emptyStateView.addSubview(emptyStateImageView)
@@ -93,28 +104,21 @@ final class TrackerViewController: UIViewController {
     
     private func setupNavigationBar() {
         title = "Трекеры"
+        
         navigationController?.navigationBar.prefersLargeTitles = true
-        
-        let addButton = UIButton(type: .system)
-        addButton.setImage(UIImage(systemName: "plus"), for: .normal)
-        addButton.tintColor = .black
-        addButton.addTarget(self, action: #selector(addTapped), for: .touchUpInside)
-        navigationItem.leftBarButtonItem = UIBarButtonItem(customView: addButton)
-        
+
+        navigationItem.leftBarButtonItem = addButton
+
         datePicker.addTarget(self,action: #selector(datePickerValueChanged(_:)),for: .valueChanged)
         navigationItem.rightBarButtonItem = UIBarButtonItem(customView: datePicker)
+        
+        navigationItem.searchController = searchController
     }
     
     private func setupConstraints() {
         NSLayoutConstraint.activate([
-            
-            searchBar.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor, constant: 7),
-            searchBar.leadingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.leadingAnchor, constant: 8),
-            searchBar.trailingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.trailingAnchor, constant: -8),
-            searchBar.heightAnchor.constraint(equalToConstant: 36),
-            
-            emptyStateView.centerXAnchor.constraint(equalTo: collectionView.centerXAnchor),
-            emptyStateView.centerYAnchor.constraint(equalTo: collectionView.centerYAnchor),
+            emptyStateView.centerXAnchor.constraint(equalTo: view.centerXAnchor),
+            emptyStateView.centerYAnchor.constraint(equalTo: view.centerYAnchor),
             
             emptyStateImageView.topAnchor.constraint(equalTo: emptyStateView.topAnchor),
             emptyStateImageView.centerXAnchor.constraint(equalTo: emptyStateView.centerXAnchor),
@@ -126,13 +130,12 @@ final class TrackerViewController: UIViewController {
             emptyStateLabel.trailingAnchor.constraint(equalTo: emptyStateView.trailingAnchor),
             emptyStateLabel.bottomAnchor.constraint(equalTo: emptyStateView.bottomAnchor),
             
-            collectionView.topAnchor.constraint(equalTo: searchBar.bottomAnchor, constant: 10),
+            collectionView.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor),
             collectionView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
             collectionView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
             collectionView.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor),
             
             datePicker.widthAnchor.constraint(equalToConstant: 110)
-            
         ])
     }
 }
