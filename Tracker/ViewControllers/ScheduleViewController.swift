@@ -10,11 +10,12 @@ import UIKit
 
 class ScheduleViewController: UIViewController {
     
+    // MARK: - Properties
     weak var delegate: ScheduleViewControllerDelegate?
+    private var selectedDays: [Int: Bool] = [:]
+    private let days = ["Понедельник", "Вторник", "Среда", "Четверг", "Пятница", "Суббота", "Воскресенье"]
     
     // MARK: - UI Elements
-    
-    private var selectedDays: [Int: Bool] = [:]
     
     private let titleLabel: UILabel = {
         let label = UILabel()
@@ -24,8 +25,6 @@ class ScheduleViewController: UIViewController {
         label.translatesAutoresizingMaskIntoConstraints = false
         return label
     }()
-    
-    private let days = ["Понедельник", "Вторник", "Среда", "Четверг", "Пятница", "Суббота", "Воскресенье"]
     
     private let tableView: UITableView = {
         let table = UITableView()
@@ -60,7 +59,6 @@ class ScheduleViewController: UIViewController {
     
     @objc private func doneButtonTapped() {
         let activeDays = selectedDays.filter { $0.value }.map { $0.key }
-        
         
         delegate?.didUpdateSchedule(selectedDays: activeDays.sorted())
         dismiss(animated: true, completion: nil)
@@ -109,12 +107,14 @@ extension ScheduleViewController: UITableViewDataSource {
         let cell = tableView.dequeueReusableCell(withIdentifier: "dayCell", for: indexPath)
         cell.textLabel?.text = days[indexPath.row]
         cell.backgroundColor = .secondarySystemBackground
+        cell.selectionStyle = .none
         
         let switcher = UISwitch()
         switcher.tag = indexPath.row
         switcher.addTarget(self, action: #selector(switchChanged), for: .valueChanged)
         switcher.onTintColor = .blue
         cell.accessoryView = switcher
+        switcher.isOn = selectedDays[indexPath.row] ?? false
         
         return cell
     }
