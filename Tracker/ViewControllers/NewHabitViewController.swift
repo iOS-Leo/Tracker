@@ -7,7 +7,8 @@
 
 import UIKit
 
-class NewHabitViewController: UIViewController {
+class NewHabitViewController: UIViewController, ScheduleViewControllerDelegate  {
+    
     
     private let titleLabel: UILabel = {
         let label = UILabel()
@@ -92,6 +93,9 @@ class NewHabitViewController: UIViewController {
         return label
     }()
     
+    weak var delegate: CreateTrackerDelegate?
+    private var selectedDays: [Int] = []
+    
     override func viewDidLoad() {
         super.viewDidLoad()
         view.backgroundColor = .white
@@ -99,6 +103,8 @@ class NewHabitViewController: UIViewController {
         tableView.dataSource = self
         tableView.delegate = self
         setupNotifications()
+        cancelButton.addTarget(self, action: #selector(cancelButtonTapped), for: .touchUpInside)
+        createButton.addTarget(self, action: #selector(createButtonTapped), for: .touchUpInside)
     }
     
     private func setupNotifications() {
@@ -124,6 +130,37 @@ class NewHabitViewController: UIViewController {
     
     deinit {
         NotificationCenter.default.removeObserver(self)
+    }
+    
+    @objc private func cancelButtonTapped() {
+        dismiss(animated: true)
+    }
+    
+    @objc private func createButtonTapped() {
+        let name = nameTextField.text ?? ""
+        
+        guard !name.isEmpty else { return }
+        
+        delegate?.didCreateTracker(name: name, schedule: selectedDays)
+        
+        self.view.window?.rootViewController?.dismiss(animated: true, completion: nil)
+    }
+    
+    func didUpdateSchedule(selectedDays: [Int]) {
+        self.selectedDays = selectedDays.map { $0 + 2 }
+        
+        let shortDays = ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс"]
+        let indexPath = IndexPath(row: 1, section: 0)
+        
+        if let cell = tableView.cellForRow(at: indexPath) {
+            if selectedDays.count == 7 {
+                cell.detailTextLabel?.text = "Каждый день"
+            } else if !selectedDays.isEmpty {
+                cell.detailTextLabel?.text = selectedDays.map { shortDays[$0] }.joined(separator: ", ")
+            } else {
+                cell.detailTextLabel?.text = ""
+            }
+        }
     }
     
     private func setupUI() {
@@ -167,7 +204,7 @@ extension NewHabitViewController: UITableViewDataSource {
     }
     
     func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
-        let cell = UITableViewCell(style: .default, reuseIdentifier: "cell")
+        let cell = UITableViewCell(style: .subtitle, reuseIdentifier: "cell")
         cell.backgroundColor = .secondarySystemBackground
         cell.accessoryType = .disclosureIndicator
         
@@ -181,5 +218,14 @@ extension NewHabitViewController: UITableViewDataSource {
 extension NewHabitViewController: UITableViewDelegate {
     func tableView(_ tableView: UITableView, heightForRowAt indexPath: IndexPath) -> CGFloat {
         return 75
+    }
+    
+    func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
+        tableView.deselectRow(at: indexPath, animated: true)
+        if indexPath.row == 1 {
+            let scheduleVC = ScheduleViewController()
+            scheduleVC.delegate = self
+            present(scheduleVC, animated: true)
+        }
     }
 }
