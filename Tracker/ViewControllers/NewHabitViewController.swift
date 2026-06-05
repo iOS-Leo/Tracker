@@ -9,7 +9,7 @@ import UIKit
 
 class NewHabitViewController: UIViewController, ScheduleViewControllerDelegate  {
     
-    
+    // MARK: - UI Elements
     private let titleLabel: UILabel = {
         let label = UILabel()
         label.text = "Новая привычка"
@@ -43,26 +43,20 @@ class NewHabitViewController: UIViewController, ScheduleViewControllerDelegate  
         return stack
     }()
     
-    private let cancelButton : UIButton = {
-        let button = UIButton(type: .system)
-        button.setTitle("Отменить", for: .normal)
-        button.titleLabel?.font = UIFont.systemFont(ofSize: 16, weight: .medium)
-        button.setTitleColor(.red, for: .normal)
-        button.layer.cornerRadius = 16
-        button.layer.borderWidth = 1
-        button.layer.borderColor = UIColor.red.cgColor
-        return button
-    }()
+    private lazy var createButton = makeButton(
+        title: "Создать",
+        bgColor: .black,
+        textColor: .white,
+        action: #selector(createButtonTapped)
+    )
     
-    private let createButton : UIButton = {
-        let button = UIButton(type: .system)
-        button.setTitle("Создать", for: .normal)
-        button.titleLabel?.font = UIFont.systemFont(ofSize: 16, weight: .medium)
-        button.layer.cornerRadius = 16
-        button.setTitleColor(.white, for: .normal)
-        button.backgroundColor = .gray
-        return button
-    }()
+    private lazy var cancelButton = makeButton(
+        title: "Отменить",
+        bgColor: .white,
+        textColor: .red,
+        borderColor: .red,
+        action: #selector(cancelButtonTapped)
+    )
     
     private let tableView: UITableView = {
         let table = UITableView()
@@ -93,45 +87,21 @@ class NewHabitViewController: UIViewController, ScheduleViewControllerDelegate  
         return label
     }()
     
+    // MARK: - Properties
     weak var delegate: CreateTrackerDelegate?
     private var selectedDays: [Int] = []
     
+    // MARK: - Lifecycle
     override func viewDidLoad() {
         super.viewDidLoad()
         view.backgroundColor = .white
         setupUI()
         tableView.dataSource = self
         tableView.delegate = self
-        setupNotifications()
-        cancelButton.addTarget(self, action: #selector(cancelButtonTapped), for: .touchUpInside)
-        createButton.addTarget(self, action: #selector(createButtonTapped), for: .touchUpInside)
+        nameTextField.delegate = self
     }
     
-    private func setupNotifications() {
-        NotificationCenter.default.addObserver(
-            self,
-            selector: #selector(textDidChange),
-            name: UITextField.textDidChangeNotification,
-            object: nameTextField
-        )
-    }
-    
-    @objc private func textDidChange() {
-        let limit = 38
-        guard let text = nameTextField.text else { return }
-        
-        warningLabel.isHidden = text.count < limit
-        
-        if text.count > limit {
-            nameTextField.text = String(text.prefix(limit))
-        }
-        
-    }
-    
-    deinit {
-        NotificationCenter.default.removeObserver(self)
-    }
-    
+    // MARK: - Actions
     @objc private func cancelButtonTapped() {
         dismiss(animated: true)
     }
@@ -146,9 +116,14 @@ class NewHabitViewController: UIViewController, ScheduleViewControllerDelegate  
         self.view.window?.rootViewController?.dismiss(animated: true, completion: nil)
     }
     
+    // MARK: - ScheduleViewControllerDelegate
     func didUpdateSchedule(selectedDays: [Int]) {
         self.selectedDays = selectedDays.map { $0 + 2 }
-        
+        updateScheduleCell(selectedDays: selectedDays)
+    }
+    
+    // MARK: - Private Methods
+   func updateScheduleCell(selectedDays: [Int]) {
         let shortDays = ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс"]
         let indexPath = IndexPath(row: 1, section: 0)
         
@@ -161,6 +136,28 @@ class NewHabitViewController: UIViewController, ScheduleViewControllerDelegate  
                 cell.detailTextLabel?.text = ""
             }
         }
+    }
+    
+    private func makeButton(title: String,
+                            bgColor: UIColor,
+                            textColor: UIColor,
+                            borderColor: UIColor? = nil,
+                            action: Selector) -> UIButton {
+        let button = UIButton(type: .system)
+        button.setTitle(title, for: .normal)
+        button.titleLabel?.font = .systemFont(ofSize: 16, weight: .medium)
+        button.layer.cornerRadius = 16
+        button.setTitleColor(textColor, for: .normal)
+        button.backgroundColor = bgColor
+        
+        if let borderColor = borderColor {
+            button.layer.borderWidth = 1
+            button.layer.borderColor = borderColor.cgColor
+        }
+        
+        button.addTarget(self, action: action, for: .touchUpInside)
+        button.translatesAutoresizingMaskIntoConstraints = false
+        return button
     }
     
     private func setupUI() {
@@ -198,6 +195,7 @@ class NewHabitViewController: UIViewController, ScheduleViewControllerDelegate  
     }
 }
 
+// MARK: - UITableViewDataSource
 extension NewHabitViewController: UITableViewDataSource {
     func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
         return 2
@@ -215,6 +213,7 @@ extension NewHabitViewController: UITableViewDataSource {
     }
 }
 
+// MARK: - UITableViewDelegate
 extension NewHabitViewController: UITableViewDelegate {
     func tableView(_ tableView: UITableView, heightForRowAt indexPath: IndexPath) -> CGFloat {
         return 75
@@ -227,5 +226,18 @@ extension NewHabitViewController: UITableViewDelegate {
             scheduleVC.delegate = self
             present(scheduleVC, animated: true)
         }
+    }
+}
+
+// MARK: - UITextFieldDelegate
+extension NewHabitViewController: UITextFieldDelegate {
+    func textField(_ textField: UITextField, shouldChangeCharactersIn range: NSRange, replacementString string: String) -> Bool {
+        let currentText = textField.text ?? ""
+        let newText = (currentText as NSString).replacingCharacters(in: range, with: string)
+        
+        let limit = 38
+        warningLabel.isHidden = newText.count < limit
+        
+        return newText.count <= limit
     }
 }
