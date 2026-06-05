@@ -68,7 +68,8 @@ final class TrackerViewController: UIViewController {
     
     // MARK: - Data Models
     private var categories: [TrackerCategory] = []
-    private var completedTrackers: [TrackerRecord] = []
+    private var completedTrackers: Set<TrackerRecord> = []
+    private var visibleCategories: [TrackerCategory] = []
     
     // MARK: - Lifecycle
     override func viewDidLoad() {
@@ -93,12 +94,33 @@ final class TrackerViewController: UIViewController {
     }
     
     @objc private func datePickerValueChanged(_ sender: UIDatePicker) {
-        collectionView.reloadData()
+        updateVisibleCategories()
         reloadPlaceholder()
     }
     
     
     // MARK: - Setup Methods
+    
+    private func updateVisibleCategories() {
+        let calendar = Calendar.current
+        let selectedWeekday = calendar.component(.weekday, from: datePicker.date)
+        let searchText = searchController.searchBar.text?.lowercased() ?? ""
+        
+        visibleCategories = categories.compactMap { category in
+            let trackers = category.trackers.filter { tracker in
+                let matchesDay = tracker.schedule.contains(selectedWeekday)
+                let matchesSearch = searchText.isEmpty || tracker.title.lowercased().contains(searchText)
+                return matchesDay && matchesSearch
+            }
+            
+            if trackers.isEmpty { return nil }
+            return TrackerCategory(title: category.title, trackers: trackers)
+        }
+        
+        emptyStateView.isHidden = !visibleCategories.isEmpty
+        collectionView.reloadData()
+    }
+    
     private func setupView() {
         view.addSubview(collectionView)
         view.addSubview(emptyStateView)
@@ -118,6 +140,7 @@ final class TrackerViewController: UIViewController {
         navigationItem.rightBarButtonItem = UIBarButtonItem(customView: datePicker)
         
         navigationItem.searchController = searchController
+        searchController.searchResultsUpdater = self
     }
     
     private func isTrackerCompleted(_ tracker: Tracker) -> Bool {
@@ -127,21 +150,13 @@ final class TrackerViewController: UIViewController {
     }
     
     private func reloadPlaceholder() {
-        let isHidden = !categories.isEmpty && !categories[0].trackers.isEmpty
-        emptyStateView.isHidden = isHidden
-        
-        var hasVisibleTrackers = false
-        for section in 0..<categories.count {
-            if !getVisibleTrackers(for: section).isEmpty {
-                hasVisibleTrackers = true
-                break
-            }
+        let hasVisibleTrackers = categories.contains { category in
+            !getVisibleTrackers(for: category).isEmpty
         }
         
-        // Если видимых трекеров нет — показываем заглушку
+        
         emptyStateView.isHidden = hasVisibleTrackers
     }
-    
     
     private func setupConstraints() {
         NSLayoutConstraint.activate([
@@ -167,34 +182,32 @@ final class TrackerViewController: UIViewController {
         ])
     }
     
-    private func getVisibleTrackers(for section: Int) -> [Tracker] {
+    private func getVisibleTrackers(for category: TrackerCategory) -> [Tracker] {
         let calendar = Calendar.current
         let selectedDate = datePicker.date
         let selectedWeekday = calendar.component(.weekday, from: selectedDate)
         
-        return categories[section].trackers.filter { tracker in
-            return tracker.schedule.contains(selectedWeekday)
+        return category.trackers.filter { tracker in
+            tracker.schedule.contains(selectedWeekday)
         }
     }
 }
 
 extension TrackerViewController: UICollectionViewDataSource {
     func collectionView(_ collectionView: UICollectionView, numberOfItemsInSection section: Int) -> Int {
-        guard !categories.isEmpty else { return 0 }
-        
-        return getVisibleTrackers(for: section).count
+        return visibleCategories[section].trackers.count
     }
     
     func collectionView(_ collectionView: UICollectionView, cellForItemAt indexPath: IndexPath) -> UICollectionViewCell {
         guard let cell = collectionView.dequeueReusableCell(withReuseIdentifier: "TrackerCell", for: indexPath) as? TrackerCell else {
             return UICollectionViewCell()
         }
-        
+        let tracker = visibleCategories[indexPath.section].trackers[indexPath.row]
         let isFutureDate = datePicker.date > Date()
         cell.checkButton.isEnabled = !isFutureDate
         cell.checkButton.alpha = isFutureDate ? 0.5 : 1.0
         
-        let tracker = getVisibleTrackers(for: indexPath.section)[indexPath.row]
+        let category = categories[indexPath.section]
         
         let isCompleted = isTrackerCompleted(tracker)
         
@@ -210,7 +223,7 @@ extension TrackerViewController: UICollectionViewDataSource {
     }
     
     func numberOfSections(in collectionView: UICollectionView) -> Int {
-        return categories.isEmpty ? 0 : categories.count
+        return visibleCategories.count
     }
 }
 
@@ -228,23 +241,17 @@ extension TrackerViewController: UICollectionViewDelegateFlowLayout {
 extension TrackerViewController: TrackerCellDelegate {
     func didTapCheckButton(cell: TrackerCell) {
         guard let indexPath = collectionView.indexPath(for: cell) else { return }
-        let tracker = getVisibleTrackers(for: indexPath.section)[indexPath.row]
-        let isCompleted = isTrackerCompleted(tracker)
-        
-        if isCompleted {
-            completedTrackers.removeAll {
-                $0.trackerId == tracker.id && Calendar.current.isDate($0.date, inSameDayAs: datePicker.date)
-            }
-        } else {
+        let tracker = visibleCategories[indexPath.section].trackers[indexPath.row]
             let record = TrackerRecord(trackerId: tracker.id, date: datePicker.date)
-            completedTrackers.append(record)
+            
+            if completedTrackers.contains(record) {
+                completedTrackers.remove(record)
+            } else {
+                completedTrackers.insert(record)
+            }
+            collectionView.reloadItems(at: [indexPath])
         }
-        collectionView.reloadItems(at: [indexPath])
-    }
 }
-
-
-
 extension TrackerViewController: CreateTrackerDelegate {
     
     func didCreateTracker(name: String, schedule: [Int]) {
@@ -256,17 +263,21 @@ extension TrackerViewController: CreateTrackerDelegate {
             schedule: schedule,
             isHabit: true
         )
-        if categories.isEmpty {
+        if let index = categories.firstIndex(where: { $0.title == "Без категории" }) {
+            var updatedTrackers = categories[index].trackers
+            updatedTrackers.append(newTracker)
+            categories[index] = TrackerCategory(title: "Без категории", trackers: updatedTrackers)
+        } else {
             let newCategory = TrackerCategory(title: "Без категории", trackers: [newTracker])
             categories.append(newCategory)
-        } else {
-            var trackers = categories[0].trackers
-            trackers.append(newTracker)
-            categories[0] = TrackerCategory(title: categories[0].title, trackers: trackers)
         }
-        
         collectionView.reloadData()
         reloadPlaceholder()
     }
 }
 
+extension TrackerViewController: UISearchResultsUpdating {
+    func updateSearchResults(for searchController: UISearchController) {
+        updateVisibleCategories()
+    }
+}

@@ -9,6 +9,7 @@ import UIKit
 
 class TrackerCell: UICollectionViewCell {
     
+    // MARK: - UI Elements
     let cardView : UIView = {
         let view = UIView()
         view.backgroundColor = .green
@@ -50,7 +51,7 @@ class TrackerCell: UICollectionViewCell {
         return label
     }()
     
-     let checkButton : UIButton = {
+    let checkButton : UIButton = {
         let button = UIButton(type: .system)
         button.setImage(UIImage(systemName: "plus"), for: .normal)
         button.tintColor = .white
@@ -61,7 +62,18 @@ class TrackerCell: UICollectionViewCell {
         return button
     }()
     
+    // MARK: - Properties
     weak var delegate: TrackerCellDelegate?
+    
+    // MARK: - Lifecycle
+    override func prepareForReuse() {
+        super.prepareForReuse()
+        
+        titleLabel.text = nil
+        emojiLabel.text = nil
+        daysLabel.text = nil
+        checkButton.setImage(nil, for: .normal)
+    }
     
     override init(frame: CGRect) {
         super.init(frame: frame)
@@ -72,6 +84,7 @@ class TrackerCell: UICollectionViewCell {
         fatalError("init(coder:) has not been implemented")
     }
     
+    // MARK: - Setup UI
     private func setupUI() {
         
         contentView.addSubview(cardView)
@@ -113,10 +126,12 @@ class TrackerCell: UICollectionViewCell {
         checkButton.addTarget(self, action: #selector(checkButtonTapped), for: .touchUpInside)
     }
     
+    // MARK: - Actions
     @objc private func checkButtonTapped() {
         delegate?.didTapCheckButton(cell: self)
     }
     
+    // MARK: - Public Methods
     func configure(with tracker: Tracker, isCompleted: Bool, completedDays: Int) {
         titleLabel.text = tracker.title
         emojiLabel.text = tracker.emoji
@@ -134,3 +149,4 @@ class TrackerCell: UICollectionViewCell {
         }
     }
 }
+

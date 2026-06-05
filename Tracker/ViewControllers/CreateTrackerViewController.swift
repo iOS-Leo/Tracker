@@ -9,6 +9,7 @@ import UIKit
 
 final class CreateTrackerViewController: UIViewController {
     
+    // MARK: - UI Elements
     private lazy var habitButton = makeButton(title: "Привычка", action: #selector(didTapHabit))
     private lazy var irregularEventButton = makeButton(title: "Нерегулярное событие", action: #selector(didTapIrregular))
     
@@ -41,14 +42,17 @@ final class CreateTrackerViewController: UIViewController {
         return stack
     }()
     
+    // MARK: - Properties
     weak var delegate: CreateTrackerDelegate?
     
+    // MARK: - Lifecycle
     override func viewDidLoad() {
         super.viewDidLoad()
         view.backgroundColor = .white
         setupUI()
     }
     
+    // MARK: - Actions
     @objc private func didTapHabit() {
         let nextVC = NewHabitViewController()
         nextVC.delegate = self.delegate
@@ -60,6 +64,7 @@ final class CreateTrackerViewController: UIViewController {
         print("Нерегулярное событие нажато")
     }
     
+    // MARK: - Setup UI
     private func setupUI() {
         
         view.addSubview(titleLabel)
