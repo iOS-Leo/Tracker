@@ -58,7 +58,15 @@ class ScheduleViewController: UIViewController {
     // MARK: - UI Setup
     
     @objc private func doneButtonTapped() {
-        let activeDays = selectedDays.filter { $0.value }.map { $0.key }
+        let activeDays = selectedDays.filter { $0.value }.map { (element) -> Int in
+            let index = element.key
+            
+            if index == 6 {
+                return 1
+            } else {
+                return index + 2
+            }
+        }
         
         delegate?.didUpdateSchedule(selectedDays: activeDays.sorted())
         dismiss(animated: true, completion: nil)

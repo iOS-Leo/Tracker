@@ -45,7 +45,7 @@ class NewHabitViewController: UIViewController, ScheduleViewControllerDelegate  
     
     private lazy var createButton = makeButton(
         title: "Создать",
-        bgColor: .black,
+        bgColor: .gray,
         textColor: .white,
         action: #selector(createButtonTapped)
     )
@@ -99,6 +99,7 @@ class NewHabitViewController: UIViewController, ScheduleViewControllerDelegate  
         tableView.dataSource = self
         tableView.delegate = self
         nameTextField.delegate = self
+        nameTextField.addTarget(self, action: #selector(textFieldDidChange), for: .editingChanged)
     }
     
     // MARK: - Actions
@@ -116,26 +117,51 @@ class NewHabitViewController: UIViewController, ScheduleViewControllerDelegate  
         self.view.window?.rootViewController?.dismiss(animated: true, completion: nil)
     }
     
+    @objc private func textFieldDidChange() {
+        validateForm()
+    }
+    
     // MARK: - ScheduleViewControllerDelegate
     func didUpdateSchedule(selectedDays: [Int]) {
-        self.selectedDays = selectedDays.map { $0 + 2 }
+        self.selectedDays = selectedDays
         updateScheduleCell(selectedDays: selectedDays)
+        validateForm()
     }
     
     // MARK: - Private Methods
-   func updateScheduleCell(selectedDays: [Int]) {
-        let shortDays = ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс"]
+    func updateScheduleCell(selectedDays: [Int]) {
+
+        let dayMapping = [
+            1: "Вс", 2: "Пн", 3: "Вт", 4: "Ср", 5: "Чт", 6: "Пт", 7: "Сб"
+        ]
+        
         let indexPath = IndexPath(row: 1, section: 0)
         
         if let cell = tableView.cellForRow(at: indexPath) {
             if selectedDays.count == 7 {
                 cell.detailTextLabel?.text = "Каждый день"
             } else if !selectedDays.isEmpty {
-                cell.detailTextLabel?.text = selectedDays.map { shortDays[$0] }.joined(separator: ", ")
+                let sortedDays = selectedDays.sorted { (d1, d2) -> Bool in
+                    let order = [2, 3, 4, 5, 6, 7, 1]
+                    return order.firstIndex(of: d1)! < order.firstIndex(of: d2)!
+                }
+                
+                let dayStrings = sortedDays.compactMap { dayMapping[$0] }
+                cell.detailTextLabel?.text = dayStrings.joined(separator: ", ")
             } else {
                 cell.detailTextLabel?.text = ""
             }
         }
+    }
+    
+    private func validateForm() {
+        let isNameFilled = !(nameTextField.text?.isEmpty ?? true)
+        let isScheduleSelected = !selectedDays.isEmpty
+        
+        let isEnabled = isNameFilled && isScheduleSelected
+        
+        createButton.isEnabled = isEnabled
+        createButton.backgroundColor = isEnabled ? .black : .gray
     }
     
     private func makeButton(title: String,

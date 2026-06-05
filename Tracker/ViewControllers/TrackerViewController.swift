@@ -271,7 +271,7 @@ extension TrackerViewController: CreateTrackerDelegate {
             let newCategory = TrackerCategory(title: "Без категории", trackers: [newTracker])
             categories.append(newCategory)
         }
-        collectionView.reloadData()
+        updateVisibleCategories()
         reloadPlaceholder()
     }
 }

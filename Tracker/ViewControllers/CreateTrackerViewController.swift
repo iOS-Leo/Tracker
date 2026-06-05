@@ -61,7 +61,12 @@ final class CreateTrackerViewController: UIViewController {
     }
     
     @objc private func didTapIrregular() {
-        print("Нерегулярное событие нажато")
+        let irregularVC = IrregularEventViewController()
+        irregularVC.delegate = self.delegate
+        irregularVC.modalPresentationStyle = .pageSheet
+        
+        
+        present(irregularVC, animated: true, completion: nil)
     }
     
     // MARK: - Setup UI
@@ -69,7 +74,7 @@ final class CreateTrackerViewController: UIViewController {
         
         view.addSubview(titleLabel)
         view.addSubview(stackView)
-    
+        
         NSLayoutConstraint.activate([
             titleLabel.topAnchor.constraint(equalTo: view.topAnchor, constant: 30),
             titleLabel.centerXAnchor.constraint(equalTo: view.centerXAnchor),
@@ -77,7 +82,7 @@ final class CreateTrackerViewController: UIViewController {
             stackView.centerYAnchor.constraint(equalTo: view.centerYAnchor),
             stackView.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 20),
             stackView.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -20),
-        
+            
             habitButton.heightAnchor.constraint(equalToConstant: 60),
             irregularEventButton.heightAnchor.constraint(equalToConstant: 60)
         ])
