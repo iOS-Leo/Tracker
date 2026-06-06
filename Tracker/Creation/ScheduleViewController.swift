@@ -8,7 +8,7 @@
 
 import UIKit
 
-class ScheduleViewController: UIViewController {
+final class ScheduleViewController: UIViewController {
     
     // MARK: - Properties
     weak var delegate: ScheduleViewControllerDelegate?
@@ -58,14 +58,8 @@ class ScheduleViewController: UIViewController {
     // MARK: - UI Setup
     
     @objc private func doneButtonTapped() {
-        let activeDays = selectedDays.filter { $0.value }.map { (element) -> Int in
-            let index = element.key
-            
-            if index == 6 {
-                return 1
-            } else {
-                return index + 2
-            }
+        let activeDays = selectedDays.filter { $0.value }.map { element in
+            element.key == 6 ? 1 : element.key + 2
         }
         
         delegate?.didUpdateSchedule(selectedDays: activeDays.sorted())

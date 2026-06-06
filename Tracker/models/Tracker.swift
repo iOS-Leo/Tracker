@@ -9,9 +9,9 @@ import UIKit
 
 struct Tracker {
     let id: UUID
-      let title: String
-      let emoji: String
-      let color: UIColor
-      let schedule: [Int] 
-      let isHabit: Bool
+    let title: String
+    let emoji: String
+    let color: UIColor
+    let schedule: [Int]
+    let isHabit: Bool
 }

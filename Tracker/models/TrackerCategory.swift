@@ -5,7 +5,7 @@
 //  Created by Leo Gabuev on 28.05.2026.
 //
 
-import UIKit
+import Foundation
 
 struct TrackerCategory {
     let title: String

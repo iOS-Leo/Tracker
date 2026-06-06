@@ -1,24 +1,25 @@
 //
-//  IrregularEventViewController.swift
+//  BaseTrackerViewController.swift
 //  Tracker
 //
-//  Created by Leo Gabuev on 05.06.2026.
+//  Created by Leo Gabuev on 06.06.2026.
 //
 
 import UIKit
 
-class IrregularEventViewController: UIViewController  {
+class BaseTrackerViewController: UIViewController {
     
-    // MARK: - UI Elements
-    private let titleLabel: UILabel = {
+    var selectedDays: [Int] = []
+    
+    let titleLabel: UILabel = {
         let label = UILabel()
-        label.text = "Новое нерегулярное событие"
+        label.text = "Новая привычка"
         label.font = UIFont.systemFont(ofSize: 16, weight: .medium)
         label.textAlignment = .center
         return label
     }()
     
-    private let nameTextField: UITextField = {
+    let nameTextField: UITextField = {
         let textField = UITextField()
         textField.placeholder = "Введите название трекера"
         textField.font = .systemFont(ofSize: 17)
@@ -36,31 +37,21 @@ class IrregularEventViewController: UIViewController  {
         return textField
     }()
     
-    private let inputStackView: UIStackView = {
+    let inputStackView: UIStackView = {
         let stack = UIStackView()
         stack.axis = .vertical
         stack.spacing = 8
         return stack
     }()
     
-    private let tableView: UITableView = {
-        let table = UITableView()
-        table.register(UITableViewCell.self, forCellReuseIdentifier: "cell")
-        table.layer.cornerRadius = 16
-        table.separatorInset = UIEdgeInsets(top: 0, left: 16, bottom: 0, right: 16)
-        table.layer.cornerRadius = 16
-        table.isScrollEnabled = false
-        return table
-    }()
-    
-    private lazy var createButton = makeButton(
+    lazy var createButton = makeButton(
         title: "Создать",
         bgColor: .gray,
         textColor: .white,
         action: #selector(createButtonTapped)
     )
     
-    private lazy var cancelButton = makeButton(
+    lazy var cancelButton = makeButton(
         title: "Отменить",
         bgColor: .white,
         textColor: .red,
@@ -68,7 +59,17 @@ class IrregularEventViewController: UIViewController  {
         action: #selector(cancelButtonTapped)
     )
     
-    private let buttonsStackView: UIStackView = {
+    let tableView: UITableView = {
+        let table = UITableView()
+        table.register(UITableViewCell.self, forCellReuseIdentifier: "cell")
+        table.clipsToBounds = true
+        table.layer.cornerRadius = 16
+        table.separatorInset = UIEdgeInsets(top: 0, left: 16, bottom: 0, right: 16)
+        table.isScrollEnabled = false
+        return table
+    }()
+    
+    let buttonsStackView: UIStackView = {
         let stack = UIStackView()
         stack.axis = .horizontal
         stack.spacing = 8
@@ -76,7 +77,7 @@ class IrregularEventViewController: UIViewController  {
         return stack
     }()
     
-    private let warningLabel: UILabel = {
+    let warningLabel: UILabel = {
         let label = UILabel()
         label.text = "Ограничение 38 символов"
         label.textColor = .red
@@ -87,76 +88,31 @@ class IrregularEventViewController: UIViewController  {
         return label
     }()
     
-    // MARK: - Properties
-    weak var delegate: CreateTrackerDelegate?
-    
-    // MARK: - Lifecycle
     override func viewDidLoad() {
         super.viewDidLoad()
         view.backgroundColor = .white
-        setupUI()
-        tableView.dataSource = self
-        tableView.delegate = self
-        nameTextField.delegate = self
-        nameTextField.addTarget(self, action: #selector(textFieldDidChange), for: .editingChanged)
-    }
-    
-    // MARK: - Actions
-    @objc private func cancelButtonTapped() {
-        dismiss(animated: true)
-    }
-    
-    @objc private func createButtonTapped() {
-        let name = nameTextField.text ?? ""
-        guard !name.isEmpty else { return }
-        
-        
-        let allDays = [1, 2, 3, 4, 5, 6, 7]
-        
-        delegate?.didCreateTracker(name: name, schedule: allDays)
-        
-        self.view.window?.rootViewController?.dismiss(animated: true, completion: nil)
-    }
-    
-    @objc private func textFieldDidChange() {
+        setupBaseUI()
         validateForm()
+        nameTextField.delegate = self
+        nameTextField.addTarget(self, action: #selector(validateForm), for: .editingChanged)
     }
     
-    // MARK: - Private Methods
-    
-    private func validateForm() {
-        let isNameFilled = !(nameTextField.text?.isEmpty ?? true)
+    @objc func validateForm() {
+        let isNameFilled = !(nameTextField.text?.trimmingCharacters(in: .whitespaces).isEmpty ?? true)
         
-        
-        let isEnabled = isNameFilled
-        
-        createButton.isEnabled = isEnabled
-        createButton.backgroundColor = isEnabled ? .black : .gray
+        createButton.isEnabled = isNameFilled
+        createButton.backgroundColor = isNameFilled ? .black : .gray
     }
     
-    private func makeButton(title: String,
-                            bgColor: UIColor,
-                            textColor: UIColor,
-                            borderColor: UIColor? = nil,
-                            action: Selector) -> UIButton {
-        let button = UIButton(type: .system)
-        button.setTitle(title, for: .normal)
-        button.titleLabel?.font = .systemFont(ofSize: 16, weight: .medium)
-        button.layer.cornerRadius = 16
-        button.setTitleColor(textColor, for: .normal)
-        button.backgroundColor = bgColor
+    private func setupBaseUI() {
         
-        if let borderColor = borderColor {
-            button.layer.borderWidth = 1
-            button.layer.borderColor = borderColor.cgColor
-        }
+        inputStackView.axis = .vertical
+        inputStackView.spacing = 8
         
-        button.addTarget(self, action: action, for: .touchUpInside)
-        button.translatesAutoresizingMaskIntoConstraints = false
-        return button
-    }
-    
-    private func setupUI() {
+        buttonsStackView.axis = .horizontal
+        buttonsStackView.spacing = 8
+        buttonsStackView.distribution = .fillEqually
+        
         inputStackView.addArrangedSubview(nameTextField)
         inputStackView.addArrangedSubview(warningLabel)
         
@@ -181,38 +137,46 @@ class IrregularEventViewController: UIViewController  {
             tableView.topAnchor.constraint(equalTo: inputStackView.bottomAnchor, constant: 24),
             tableView.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 16),
             tableView.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -16),
-            tableView.heightAnchor.constraint(equalToConstant: 75),
+            tableView.heightAnchor.constraint(equalToConstant: 150),
             
             buttonsStackView.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor, constant: -20),
             buttonsStackView.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 20),
             buttonsStackView.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -20),
-            buttonsStackView.heightAnchor.constraint(equalToConstant: 60)
-        ])
-    }
-}
-
-extension IrregularEventViewController: UITableViewDataSource {
-    func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
-        return 1
+            buttonsStackView.heightAnchor.constraint(equalToConstant: 60)])
     }
     
-    func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
-        let cell = UITableViewCell(style: .subtitle, reuseIdentifier: "cell")
-        cell.textLabel?.text = "Категория"
-        cell.accessoryType = .disclosureIndicator
-        cell.backgroundColor = .systemGray6
-        cell.selectionStyle = .none
-        return cell
+    @objc func cancelButtonTapped() {
+        dismiss(animated: true)
+    }
+    
+    @objc func createButtonTapped() {
+        
+    }
+    
+    private func makeButton(title: String,
+                            bgColor: UIColor,
+                            textColor: UIColor,
+                            borderColor: UIColor? = nil,
+                            action: Selector) -> UIButton {
+        let button = UIButton(type: .system)
+        button.setTitle(title, for: .normal)
+        button.titleLabel?.font = .systemFont(ofSize: 16, weight: .medium)
+        button.layer.cornerRadius = 16
+        button.setTitleColor(textColor, for: .normal)
+        button.backgroundColor = bgColor
+        
+        if let borderColor {
+            button.layer.borderWidth = 1
+            button.layer.borderColor = borderColor.cgColor
+        }
+        
+        button.addTarget(self, action: action, for: .touchUpInside)
+        button.translatesAutoresizingMaskIntoConstraints = false
+        return button
     }
 }
 
-extension IrregularEventViewController: UITableViewDelegate {
-    func tableView(_ tableView: UITableView, heightForRowAt indexPath: IndexPath) -> CGFloat {
-        return 75
-    }
-}
-
-extension IrregularEventViewController: UITextFieldDelegate {
+extension BaseTrackerViewController: UITextFieldDelegate {
     func textField(_ textField: UITextField, shouldChangeCharactersIn range: NSRange, replacementString string: String) -> Bool {
         let currentText = textField.text ?? ""
         let newText = (currentText as NSString).replacingCharacters(in: range, with: string)
@@ -221,7 +185,5 @@ extension IrregularEventViewController: UITextFieldDelegate {
         warningLabel.isHidden = newText.count < limit
         
         return newText.count <= limit
-        
     }
 }
-
