@@ -7,7 +7,7 @@
 
 import UIKit
 
-final class ViewController: UITabBarController {
+final class MainTabBarController: UITabBarController {
     
     override func viewDidLoad() {
         super.viewDidLoad()

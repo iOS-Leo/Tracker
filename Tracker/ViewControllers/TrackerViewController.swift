@@ -207,8 +207,6 @@ extension TrackerViewController: UICollectionViewDataSource {
         cell.checkButton.isEnabled = !isFutureDate
         cell.checkButton.alpha = isFutureDate ? 0.5 : 1.0
         
-        let category = categories[indexPath.section]
-        
         let isCompleted = isTrackerCompleted(tracker)
         
         cell.titleLabel.text = tracker.title
