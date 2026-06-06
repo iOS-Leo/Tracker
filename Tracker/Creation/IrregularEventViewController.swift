@@ -31,7 +31,7 @@ final class IrregularEventViewController: BaseTrackerViewController  {
         view.window?.rootViewController?.dismiss(animated: true, completion: nil)
     }
 }
-
+// MARK: - UITableViewDataSource, UITableViewDelegate
 extension IrregularEventViewController: UITableViewDataSource {
     func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
         1

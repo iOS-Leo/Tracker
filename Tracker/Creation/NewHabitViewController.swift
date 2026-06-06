@@ -74,7 +74,7 @@ final class NewHabitViewController: BaseTrackerViewController, ScheduleViewContr
         }
     }
 }
-    
+// MARK: - UITableViewDataSource, UITableViewDelegate
 extension NewHabitViewController: UITableViewDataSource, UITableViewDelegate {
     
     func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {

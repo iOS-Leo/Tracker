@@ -134,20 +134,10 @@ final class TrackerCell: UICollectionViewCell {
     
     // MARK: - Public Methods
     func configure(with tracker: Tracker, isCompleted: Bool, completedDays: Int) {
-        titleLabel.text = tracker.title
-        emojiLabel.text = tracker.emoji
-        daysLabel.text = "\(completedDays) дней"
-    }
-    
-    func setCompleted(isCompleted: Bool) {
         let imageName = isCompleted ? "checkmark" : "plus"
         checkButton.setImage(UIImage(systemName: imageName), for: .normal)
         
-        if isCompleted {
-            daysLabel.text = "1 день"
-        } else {
-            daysLabel.text = "0 дней"
-        }
+        daysLabel.text = "\(completedDays) дней"
     }
 }
 

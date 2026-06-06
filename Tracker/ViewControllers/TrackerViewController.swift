@@ -153,8 +153,6 @@ final class TrackerViewController: UIViewController {
         let hasVisibleTrackers = categories.contains { category in
             !getVisibleTrackers(for: category).isEmpty
         }
-        
-        
         emptyStateView.isHidden = hasVisibleTrackers
     }
     
@@ -207,7 +205,9 @@ extension TrackerViewController: UICollectionViewDataSource {
         cell.checkButton.isEnabled = !isFutureDate
         cell.checkButton.alpha = isFutureDate ? 0.5 : 1.0
         
+        
         let isCompleted = isTrackerCompleted(tracker)
+        let completedDays = completedTrackers.filter { $0.trackerId == tracker.id }.count
         
         cell.titleLabel.text = tracker.title
         cell.backgroundColor = .clear
@@ -215,7 +215,7 @@ extension TrackerViewController: UICollectionViewDataSource {
         cell.emojiLabel.text = tracker.emoji
         cell.delegate = self
         
-        cell.setCompleted(isCompleted: isCompleted)
+        cell.configure(with: tracker, isCompleted: isCompleted, completedDays: completedDays)
         
         return cell
     }
@@ -240,15 +240,15 @@ extension TrackerViewController: TrackerCellDelegate {
     func didTapCheckButton(cell: TrackerCell) {
         guard let indexPath = collectionView.indexPath(for: cell) else { return }
         let tracker = visibleCategories[indexPath.section].trackers[indexPath.row]
-            let record = TrackerRecord(trackerId: tracker.id, date: datePicker.date)
-            
-            if completedTrackers.contains(record) {
-                completedTrackers.remove(record)
-            } else {
-                completedTrackers.insert(record)
-            }
-            collectionView.reloadItems(at: [indexPath])
+        let record = TrackerRecord(trackerId: tracker.id, date: datePicker.date)
+        
+        if completedTrackers.contains(record) {
+            completedTrackers.remove(record)
+        } else {
+            completedTrackers.insert(record)
         }
+        collectionView.reloadItems(at: [indexPath])
+    }
 }
 extension TrackerViewController: CreateTrackerDelegate {
     
