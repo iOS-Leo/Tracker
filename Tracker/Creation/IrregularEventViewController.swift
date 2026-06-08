@@ -1,0 +1,54 @@
+//
+//  IrregularEventViewController.swift
+//  Tracker
+//
+//  Created by Leo Gabuev on 05.06.2026.
+//
+
+import UIKit
+
+final class IrregularEventViewController: BaseTrackerViewController  {
+    
+    // MARK: - Properties
+    weak var delegate: CreateTrackerDelegate?
+    
+    // MARK: - Lifecycle
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        titleLabel.text = "Новое нерегулярное событие"
+        tableView.dataSource = self
+        tableView.delegate = self
+        tableView.heightAnchor.constraint(equalToConstant: 75).isActive = true
+    }
+    
+    // MARK: - Actions
+    override func createButtonTapped() {
+        let name = nameTextField.text ?? ""
+        guard !name.isEmpty else { return }
+        
+        let allDays = [1, 2, 3, 4, 5, 6, 7]
+        delegate?.didCreateTracker(name: name, schedule: allDays)
+        view.window?.rootViewController?.dismiss(animated: true, completion: nil)
+    }
+}
+// MARK: - UITableViewDataSource, UITableViewDelegate
+extension IrregularEventViewController: UITableViewDataSource {
+    func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
+        1
+    }
+    
+    func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
+        let cell = UITableViewCell(style: .subtitle, reuseIdentifier: "cell")
+        cell.textLabel?.text = "Категория"
+        cell.accessoryType = .disclosureIndicator
+        cell.backgroundColor = .systemGray6
+        cell.selectionStyle = .none
+        return cell
+    }
+}
+
+extension IrregularEventViewController: UITableViewDelegate {
+    func tableView(_ tableView: UITableView, heightForRowAt indexPath: IndexPath) -> CGFloat {
+        75
+    }
+}
