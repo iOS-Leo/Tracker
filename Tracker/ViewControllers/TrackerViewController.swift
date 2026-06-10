@@ -252,12 +252,12 @@ extension TrackerViewController: TrackerCellDelegate {
 }
 extension TrackerViewController: CreateTrackerDelegate {
     
-    func didCreateTracker(name: String, schedule: [Int]) {
+    func didCreateTracker(name: String, schedule: [Int], emoji: String, color: UIColor) {
         let newTracker = Tracker(
             id: UUID(),
             title: name,
-            emoji: "😪",
-            color: .green,
+            emoji: emoji,
+            color: color,
             schedule: schedule,
             isHabit: true
         )

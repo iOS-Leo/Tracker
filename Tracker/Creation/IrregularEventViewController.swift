@@ -11,7 +11,7 @@ final class IrregularEventViewController: BaseTrackerViewController  {
     
     // MARK: - Properties
     weak var delegate: CreateTrackerDelegate?
-    
+    private let collectionController = TrackerCollectionController()
     // MARK: - Lifecycle
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -19,15 +19,16 @@ final class IrregularEventViewController: BaseTrackerViewController  {
         tableView.dataSource = self
         tableView.delegate = self
         tableView.heightAnchor.constraint(equalToConstant: 75).isActive = true
+        setupCollectionController(collectionController: collectionController)
     }
     
     // MARK: - Actions
     override func createButtonTapped() {
         let name = nameTextField.text ?? ""
-        guard !name.isEmpty else { return }
+        guard !name.isEmpty, let emoji = selectedEmoji, let color = selectedColor else { return }
         
         let allDays = [1, 2, 3, 4, 5, 6, 7]
-        delegate?.didCreateTracker(name: name, schedule: allDays)
+        delegate?.didCreateTracker(name: name, schedule: allDays, emoji: emoji, color: color)
         view.window?.rootViewController?.dismiss(animated: true, completion: nil)
     }
 }

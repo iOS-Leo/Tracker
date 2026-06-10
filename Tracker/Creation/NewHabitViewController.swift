@@ -11,32 +11,28 @@ final class NewHabitViewController: BaseTrackerViewController, ScheduleViewContr
 
     // MARK: - Properties
     weak var delegate: CreateTrackerDelegate?
-    
+    private let collectionController = TrackerCollectionController()
     // MARK: - Lifecycle
     override func viewDidLoad() {
         super.viewDidLoad()
         tableView.dataSource = self
         tableView.delegate = self
         titleLabel.text = "Новая привычка"
+        setupCollectionController(collectionController: collectionController)
     }
     
-    override func validateForm() {
-        super.validateForm()
-        
-        let isScheduleSelected = !selectedDays.isEmpty
-        if !isScheduleSelected {
-            createButton.isEnabled = false
-            createButton.backgroundColor = .gray
-        }
+    override func additionalValidation() -> Bool {
+        !selectedDays.isEmpty
     }
     
     // MARK: - Actions
-   
     @objc override func createButtonTapped() {
         let name = nameTextField.text ?? ""
-        guard !name.isEmpty else { return }
         
-        delegate?.didCreateTracker(name: name, schedule: selectedDays)
+        guard !name.isEmpty,
+                  let emoji = self.selectedEmoji,
+                  let color = self.selectedColor else { return }
+        delegate?.didCreateTracker(name: name, schedule: selectedDays, emoji: emoji, color: color)
         
         view.window?.rootViewController?.dismiss(animated: true, completion: nil)
     }

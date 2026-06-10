@@ -10,6 +10,8 @@ import UIKit
 class BaseTrackerViewController: UIViewController {
     
     var selectedDays: [Int] = []
+    var selectedEmoji: String?
+    var selectedColor: UIColor?
     
     let titleLabel: UILabel = {
         let label = UILabel()
@@ -88,6 +90,16 @@ class BaseTrackerViewController: UIViewController {
         return label
     }()
     
+    let collectionView: UICollectionView = {
+        let layout = UICollectionViewFlowLayout()
+        layout.minimumInteritemSpacing = 5
+        layout.minimumLineSpacing = 5
+        let cv = UICollectionView(frame: .zero, collectionViewLayout: layout)
+        cv.backgroundColor = .white
+        cv.translatesAutoresizingMaskIntoConstraints = false
+        return cv
+    }()
+    
     override func viewDidLoad() {
         super.viewDidLoad()
         view.backgroundColor = .white
@@ -97,11 +109,42 @@ class BaseTrackerViewController: UIViewController {
         nameTextField.addTarget(self, action: #selector(validateForm), for: .editingChanged)
     }
     
+    func additionalValidation() -> Bool {
+        true
+    }
+    
     @objc func validateForm() {
         let isNameFilled = !(nameTextField.text?.trimmingCharacters(in: .whitespaces).isEmpty ?? true)
-        
-        createButton.isEnabled = isNameFilled
-        createButton.backgroundColor = isNameFilled ? .black : .gray
+        let isEmojiSelected = selectedEmoji != nil
+        let isColorSelected = selectedColor != nil
+
+        let isFormValid =
+            isNameFilled &&
+            isEmojiSelected &&
+            isColorSelected &&
+            additionalValidation()
+
+        createButton.isEnabled = isFormValid
+        createButton.backgroundColor = isFormValid ? .black : .gray
+    }
+    
+    func setupCollectionController(
+        collectionController: TrackerCollectionController
+    ) {
+        collectionView.dataSource = collectionController
+        collectionView.delegate = collectionController
+
+        collectionController.registerCells(for: collectionView)
+
+        collectionController.onSelectEmoji = { [weak self] emoji in
+            self?.selectedEmoji = emoji
+            self?.validateForm()
+        }
+
+        collectionController.onSelectColor = { [weak self] color in
+            self?.selectedColor = color
+            self?.validateForm()
+        }
     }
     
     private func setupBaseUI() {
@@ -119,7 +162,7 @@ class BaseTrackerViewController: UIViewController {
         buttonsStackView.addArrangedSubview(cancelButton)
         buttonsStackView.addArrangedSubview(createButton)
         
-        [titleLabel, inputStackView, tableView, buttonsStackView].forEach {
+        [titleLabel, inputStackView, tableView, collectionView, buttonsStackView].forEach {
             $0.translatesAutoresizingMaskIntoConstraints = false
             view.addSubview($0)
         }
@@ -138,6 +181,12 @@ class BaseTrackerViewController: UIViewController {
             tableView.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 16),
             tableView.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -16),
             tableView.heightAnchor.constraint(equalToConstant: 150),
+            
+            collectionView.topAnchor.constraint(equalTo: tableView.bottomAnchor, constant: 16),
+            collectionView.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 16),
+            collectionView.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -16),
+            collectionView.bottomAnchor.constraint(equalTo: buttonsStackView.topAnchor, constant: -16),
+            
             
             buttonsStackView.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor, constant: -20),
             buttonsStackView.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 20),
