@@ -240,12 +240,13 @@ extension TrackerViewController: TrackerCellDelegate {
     func didTapCheckButton(cell: TrackerCell) {
         guard let indexPath = collectionView.indexPath(for: cell) else { return }
         let tracker = visibleCategories[indexPath.section].trackers[indexPath.row]
-        let record = TrackerRecord(trackerId: tracker.id, date: datePicker.date)
         
-        if completedTrackers.contains(record) {
+        let today = Calendar.current.startOfDay(for: datePicker.date)
+        let record = TrackerRecord(trackerId: tracker.id, date: today)
+        
+        
+        if !completedTrackers.insert(record).inserted {
             completedTrackers.remove(record)
-        } else {
-            completedTrackers.insert(record)
         }
         collectionView.reloadItems(at: [indexPath])
     }

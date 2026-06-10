@@ -202,6 +202,11 @@ class BaseTrackerViewController: UIViewController {
         
     }
     
+    func setupTableView(dataSource: UITableViewDataSource, delegate: UITableViewDelegate) {
+        tableView.dataSource = dataSource
+        tableView.delegate = delegate
+    }
+    
     private func makeButton(title: String,
                             bgColor: UIColor,
                             textColor: UIColor,

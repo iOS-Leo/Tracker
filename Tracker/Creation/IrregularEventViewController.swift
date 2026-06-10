@@ -16,8 +16,7 @@ final class IrregularEventViewController: BaseTrackerViewController  {
     override func viewDidLoad() {
         super.viewDidLoad()
         titleLabel.text = "Новое нерегулярное событие"
-        tableView.dataSource = self
-        tableView.delegate = self
+        setupTableView(dataSource: self, delegate: self)
         tableView.heightAnchor.constraint(equalToConstant: 75).isActive = true
         setupCollectionController(collectionController: collectionController)
     }

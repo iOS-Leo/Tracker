@@ -15,8 +15,7 @@ final class NewHabitViewController: BaseTrackerViewController, ScheduleViewContr
     // MARK: - Lifecycle
     override func viewDidLoad() {
         super.viewDidLoad()
-        tableView.dataSource = self
-        tableView.delegate = self
+        setupTableView(dataSource: self, delegate: self)
         titleLabel.text = "Новая привычка"
         setupCollectionController(collectionController: collectionController)
     }
