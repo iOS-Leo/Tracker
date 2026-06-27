@@ -8,18 +8,47 @@
 import UIKit
 import CoreData
 
-final class TrackerStore {
+final class TrackerStore: NSObject {
+    
+    weak var delegate: TrackerStoreDelegate?
+    
     private let context: NSManagedObjectContext
+    private var fetchedResultsController: NSFetchedResultsController<TrackerCoreData>!
+    
+    var trackers: [TrackerCoreData] {
+        fetchedResultsController.fetchedObjects ?? []
+    }
     
     init(context: NSManagedObjectContext) {
         self.context = context
+        super.init()
+        setupFetchedResultsController()
     }
     
-    convenience init() {
+    convenience override init() {
         guard let appDelegate = UIApplication.shared.delegate as? AppDelegate else {
             fatalError("AppDelegate not found")
         }
         self.init(context: appDelegate.persistentContainer.viewContext)
+    }
+    
+    private func setupFetchedResultsController() {
+        let request = TrackerCoreData.fetchRequest()
+        request.sortDescriptors = [NSSortDescriptor(keyPath: \TrackerCoreData.title, ascending: true)]
+        
+        fetchedResultsController = NSFetchedResultsController(
+            fetchRequest: request,
+            managedObjectContext: context,
+            sectionNameKeyPath: nil,
+            cacheName: nil
+        )
+        fetchedResultsController.delegate = self
+        
+        do {
+            try fetchedResultsController.performFetch()
+        } catch {
+            print("Ошибка загрузки трекеров: \(error.localizedDescription)")
+        }
     }
     
     func createTracker(title: String,
@@ -40,5 +69,11 @@ final class TrackerStore {
         
         try context.save()
         return tracker
+    }
+}
+
+extension TrackerStore: NSFetchedResultsControllerDelegate {
+    func controllerDidChangeContent(_ controller: NSFetchedResultsController<NSFetchRequestResult>) {
+        delegate?.trackerStoreDidUpdate()
     }
 }
