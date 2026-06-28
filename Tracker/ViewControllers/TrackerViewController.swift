@@ -321,7 +321,7 @@ extension TrackerViewController: CreateTrackerDelegate {
                 color: color,
                 schedule: schedule,
                 isHabit: true,
-                categoryTitle: category.title ?? "Без категории" 
+                categoryTitle: category.title ?? "Без категории"
             )
             print("Трекер '\(name)' успешно сохранен!")
             
