@@ -24,10 +24,18 @@ final class IrregularEventViewController: BaseTrackerViewController  {
     // MARK: - Actions
     override func createButtonTapped() {
         let name = nameTextField.text ?? ""
-        guard !name.isEmpty, let emoji = selectedEmoji, let color = selectedColor else { return }
+        guard !name.isEmpty else { return }
+        guard let emoji = selectedEmoji else { return }
+        guard let color = selectedColor else { return }
         
         let allDays = [1, 2, 3, 4, 5, 6, 7]
-        delegate?.didCreateTracker(name: name, schedule: allDays, emoji: emoji, color: color)
+        
+        delegate?.didCreateTracker(
+            name: name,
+            schedule: allDays,
+            emoji: emoji,
+            color: color
+        )
         view.window?.rootViewController?.dismiss(animated: true, completion: nil)
     }
 }

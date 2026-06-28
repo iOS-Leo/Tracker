@@ -15,22 +15,29 @@ final class TrackerStore: NSObject {
     private let context: NSManagedObjectContext
     private var fetchedResultsController: NSFetchedResultsController<TrackerCoreData>!
     
+    private let categoryStore: TrackerCategoryStore
+
+    
+    
     var trackers: [TrackerCoreData] {
         fetchedResultsController.fetchedObjects ?? []
     }
     
     init(context: NSManagedObjectContext) {
         self.context = context
+        self.categoryStore = TrackerCategoryStore(context: context) 
         super.init()
         setupFetchedResultsController()
     }
     
     convenience override init() {
-        guard let appDelegate = UIApplication.shared.delegate as? AppDelegate else {
-            fatalError("AppDelegate not found")
+            guard let appDelegate = UIApplication.shared.delegate as? AppDelegate else {
+                print("Ошибка: Не удалось найти AppDelegate. Используется временный контекст.")
+                self.init(context: NSManagedObjectContext(concurrencyType: .mainQueueConcurrencyType))
+                return
+            }
+            self.init(context: appDelegate.persistentContainer.viewContext)
         }
-        self.init(context: appDelegate.persistentContainer.viewContext)
-    }
     
     private func setupFetchedResultsController() {
         let request = TrackerCoreData.fetchRequest()
@@ -51,25 +58,26 @@ final class TrackerStore: NSObject {
         }
     }
     
-    func createTracker(title: String,
-                       emoji: String,
-                       color: UIColor,
-                       schedule: [Int],
-                       isHabit: Bool,
-                       category: TrackerCategoryCoreData) throws -> TrackerCoreData {
-        
-        let tracker = TrackerCoreData(context: context)
-        tracker.id = UUID()
-        tracker.title = title
-        tracker.emoji = emoji
-        tracker.color = color
-        tracker.schedule = schedule.map(String.init).joined(separator: ",")
-        tracker.isHabit = isHabit
-        tracker.category = category
-        
-        try context.save()
-        return tracker
-    }
+    func createTracker(
+        title: String,
+        emoji: String,
+        color: UIColor,
+        schedule: [Int],
+        isHabit: Bool,
+        categoryTitle: String) throws {
+            let category = try categoryStore.fetchOrCreateCategory(title: categoryTitle)
+            
+            let tracker = TrackerCoreData(context: context)
+            tracker.id = UUID()
+            tracker.title = title
+            tracker.emoji = emoji
+            tracker.color = color
+            tracker.schedule = schedule.map(String.init).joined(separator: ",")
+            tracker.isHabit = isHabit
+            tracker.category = category
+            
+            try context.save()
+        }
 }
 
 extension TrackerStore: NSFetchedResultsControllerDelegate {

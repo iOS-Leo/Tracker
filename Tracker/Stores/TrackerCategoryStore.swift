@@ -27,7 +27,9 @@ final class TrackerCategoryStore: NSObject {
     
     convenience override init() {
         guard let appDelegate = UIApplication.shared.delegate as? AppDelegate else {
-            fatalError("AppDelegate not found")
+            print("Ошибка: Не удалось найти AppDelegate")
+            self.init(context: NSManagedObjectContext(concurrencyType: .mainQueueConcurrencyType))
+            return
         }
         self.init(context: appDelegate.persistentContainer.viewContext)
     }
@@ -58,6 +60,18 @@ final class TrackerCategoryStore: NSObject {
         
         try context.save()
         return category
+    }
+    
+    func fetchOrCreateCategory(title: String) throws -> TrackerCategoryCoreData {
+        let request: NSFetchRequest<TrackerCategoryCoreData> = TrackerCategoryCoreData.fetchRequest()
+        request.predicate = NSPredicate(format: "title == %@", title)
+        
+        let results = try context.fetch(request)
+
+        if let existingCategory = results.first {
+            return existingCategory
+        }
+        return try createCategory(title: title)
     }
 }
 
