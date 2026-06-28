@@ -35,7 +35,6 @@ final class TrackerCategoryStore: NSObject {
     private func setupFetchedResultsController() {
         let request = TrackerCategoryCoreData.fetchRequest()
         
-        // Сортируем категории по названию (A-Z)
         request.sortDescriptors = [NSSortDescriptor(keyPath: \TrackerCategoryCoreData.title, ascending: true)]
         
         fetchedResultsController = NSFetchedResultsController(
