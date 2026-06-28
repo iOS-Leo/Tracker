@@ -42,7 +42,7 @@ final class SelectionCell: UICollectionViewCell {
         emojiLabel.isHidden = false
         colorView.isHidden = true
         
-        backgroundColor = isSelected ? UIColor(named: "Light Gray") : .clear
+        backgroundColor = isSelected ? UIColor(named: "Light Gray Cell") : .clear
         layer.cornerRadius = 16
     }
     

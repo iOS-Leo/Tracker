@@ -49,7 +49,7 @@ extension IrregularEventViewController: UITableViewDataSource {
         let cell = UITableViewCell(style: .subtitle, reuseIdentifier: "cell")
         cell.textLabel?.text = "Категория"
         cell.accessoryType = .disclosureIndicator
-        cell.backgroundColor = .systemGray6
+        cell.backgroundColor = UIColor(named: "Background [day]")
         cell.selectionStyle = .none
         return cell
     }

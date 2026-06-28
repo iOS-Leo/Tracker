@@ -26,7 +26,7 @@ class BaseTrackerViewController: UIViewController {
         textField.placeholder = "Введите название трекера"
         textField.font = .systemFont(ofSize: 17)
         textField.textColor = .black
-        textField.backgroundColor = .systemGray6
+        textField.backgroundColor = UIColor(named: "Background [day]")
         textField.layer.cornerRadius = 16
         textField.layer.masksToBounds = true
         textField.translatesAutoresizingMaskIntoConstraints = false
