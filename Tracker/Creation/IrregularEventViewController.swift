@@ -19,6 +19,7 @@ final class IrregularEventViewController: BaseTrackerViewController  {
         setupTableView(dataSource: self, delegate: self)
         tableView.heightAnchor.constraint(equalToConstant: 75).isActive = true
         setupCollectionController(collectionController: collectionController)
+        tableView.tableFooterView = UIView(frame: .zero)
     }
     
     // MARK: - Actions
@@ -51,6 +52,7 @@ extension IrregularEventViewController: UITableViewDataSource {
         cell.accessoryType = .disclosureIndicator
         cell.backgroundColor = UIColor(named: "Background [day]")
         cell.selectionStyle = .none
+        cell.separatorInset = UIEdgeInsets(top: 0, left: 0, bottom: 0, right: .greatestFiniteMagnitude)
         return cell
     }
 }
