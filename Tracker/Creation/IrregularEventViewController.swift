@@ -11,23 +11,32 @@ final class IrregularEventViewController: BaseTrackerViewController  {
     
     // MARK: - Properties
     weak var delegate: CreateTrackerDelegate?
-    
+    private let collectionController = TrackerCollectionController()
     // MARK: - Lifecycle
     override func viewDidLoad() {
         super.viewDidLoad()
         titleLabel.text = "Новое нерегулярное событие"
-        tableView.dataSource = self
-        tableView.delegate = self
+        setupTableView(dataSource: self, delegate: self)
         tableView.heightAnchor.constraint(equalToConstant: 75).isActive = true
+        setupCollectionController(collectionController: collectionController)
+        tableView.tableFooterView = UIView(frame: .zero)
     }
     
     // MARK: - Actions
     override func createButtonTapped() {
         let name = nameTextField.text ?? ""
         guard !name.isEmpty else { return }
+        guard let emoji = selectedEmoji else { return }
+        guard let color = selectedColor else { return }
         
         let allDays = [1, 2, 3, 4, 5, 6, 7]
-        delegate?.didCreateTracker(name: name, schedule: allDays)
+        
+        delegate?.didCreateTracker(
+            name: name,
+            schedule: allDays,
+            emoji: emoji,
+            color: color
+        )
         view.window?.rootViewController?.dismiss(animated: true, completion: nil)
     }
 }
@@ -41,8 +50,9 @@ extension IrregularEventViewController: UITableViewDataSource {
         let cell = UITableViewCell(style: .subtitle, reuseIdentifier: "cell")
         cell.textLabel?.text = "Категория"
         cell.accessoryType = .disclosureIndicator
-        cell.backgroundColor = .systemGray6
+        cell.backgroundColor = UIColor(named: "Background [day]")
         cell.selectionStyle = .none
+        cell.separatorInset = UIEdgeInsets(top: 0, left: 0, bottom: 0, right: .greatestFiniteMagnitude)
         return cell
     }
 }

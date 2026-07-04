@@ -8,35 +8,36 @@
 import UIKit
 
 final class NewHabitViewController: BaseTrackerViewController, ScheduleViewControllerDelegate  {
-
+    
     // MARK: - Properties
     weak var delegate: CreateTrackerDelegate?
-    
+    private let collectionController = TrackerCollectionController()
     // MARK: - Lifecycle
     override func viewDidLoad() {
         super.viewDidLoad()
-        tableView.dataSource = self
-        tableView.delegate = self
+        setupTableView(dataSource: self, delegate: self)
         titleLabel.text = "Новая привычка"
+        setupCollectionController(collectionController: collectionController)
     }
     
-    override func validateForm() {
-        super.validateForm()
-        
-        let isScheduleSelected = !selectedDays.isEmpty
-        if !isScheduleSelected {
-            createButton.isEnabled = false
-            createButton.backgroundColor = .gray
-        }
+    override func additionalValidation() -> Bool {
+        !selectedDays.isEmpty
     }
     
     // MARK: - Actions
-   
     @objc override func createButtonTapped() {
         let name = nameTextField.text ?? ""
-        guard !name.isEmpty else { return }
         
-        delegate?.didCreateTracker(name: name, schedule: selectedDays)
+        guard !name.isEmpty else { return }
+        guard let emoji = selectedEmoji else { return }
+        guard let color = selectedColor else { return }
+        
+        delegate?.didCreateTracker(
+            name: name,
+            schedule: selectedDays,
+            emoji: emoji,
+            color: color
+        )
         
         view.window?.rootViewController?.dismiss(animated: true, completion: nil)
     }
@@ -63,7 +64,9 @@ final class NewHabitViewController: BaseTrackerViewController, ScheduleViewContr
             } else if !selectedDays.isEmpty {
                 let sortedDays = selectedDays.sorted { (d1, d2) -> Bool in
                     let order = [2, 3, 4, 5, 6, 7, 1]
-                    return order.firstIndex(of: d1)! < order.firstIndex(of: d2)!
+                    let index1 = order.firstIndex(of: d1) ?? order.count
+                    let index2 = order.firstIndex(of: d2) ?? order.count
+                    return index1 < index2
                 }
                 
                 let dayStrings = sortedDays.compactMap { dayMapping[$0] }
@@ -83,8 +86,13 @@ extension NewHabitViewController: UITableViewDataSource, UITableViewDelegate {
     
     func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
         let cell = UITableViewCell(style: .subtitle, reuseIdentifier: "cell")
-        cell.backgroundColor = .secondarySystemBackground
+        cell.backgroundColor = UIColor(named: "Background [day]")
         cell.accessoryType = .disclosureIndicator
+        
+        if indexPath.row == tableView.numberOfRows(inSection: indexPath.section) - 1 {
+            cell.separatorInset = UIEdgeInsets(top: 0, left: 0, bottom: 0, right: .greatestFiniteMagnitude)
+        }
+        
         let titles = ["Категория", "Расписание"]
         cell.textLabel?.text = titles[indexPath.row]
         return cell

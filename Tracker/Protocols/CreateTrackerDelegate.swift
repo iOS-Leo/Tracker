@@ -5,8 +5,8 @@
 //  Created by Leo Gabuev on 04.06.2026.
 //
 
-import Foundation
+import UIKit
 
 protocol CreateTrackerDelegate: AnyObject {
-    func didCreateTracker(name: String, schedule: [Int])
+    func didCreateTracker(name: String, schedule: [Int], emoji: String, color: UIColor)
 }

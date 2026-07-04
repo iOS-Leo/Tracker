@@ -73,7 +73,7 @@ final class ScheduleViewController: UIViewController {
         tableView.layer.cornerRadius = 16
         tableView.clipsToBounds = true
         tableView.translatesAutoresizingMaskIntoConstraints = false
-        tableView.backgroundColor = .secondarySystemBackground
+        tableView.backgroundColor = UIColor(named: "Background [day]")
     }
     
     private func setupUI() {
@@ -108,7 +108,7 @@ extension ScheduleViewController: UITableViewDataSource {
     func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
         let cell = tableView.dequeueReusableCell(withIdentifier: "dayCell", for: indexPath)
         cell.textLabel?.text = days[indexPath.row]
-        cell.backgroundColor = .secondarySystemBackground
+        cell.backgroundColor = UIColor(named: "Background [day]")
         cell.selectionStyle = .none
         
         let switcher = UISwitch()

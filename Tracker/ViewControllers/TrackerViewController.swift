@@ -67,6 +67,7 @@ final class TrackerViewController: UIViewController {
     }()
     
     // MARK: - Data Models
+    private let store = TrackerStore()
     private var categories: [TrackerCategory] = []
     private var completedTrackers: Set<TrackerRecord> = []
     private var visibleCategories: [TrackerCategory] = []
@@ -74,6 +75,8 @@ final class TrackerViewController: UIViewController {
     // MARK: - Lifecycle
     override func viewDidLoad() {
         super.viewDidLoad()
+        loadTrackersFromStore()
+        store.delegate = self
         collectionView.dataSource = self
         collectionView.delegate = self
         
@@ -189,6 +192,44 @@ final class TrackerViewController: UIViewController {
             tracker.schedule.contains(selectedWeekday)
         }
     }
+    
+    private func loadTrackersFromStore() {
+        let categoryStore = TrackerCategoryStore()
+        var defaultCategory = categoryStore.categories.first(where: { $0.title == "Без категории" })
+        
+        if defaultCategory == nil {
+            do {
+                defaultCategory = try categoryStore.createCategory(title: "Без категории")
+                print("Создана дефолтная категория 'Без категории'")
+            } catch {
+                print(" Не удалось создать категорию: \(error)")
+                return
+            }
+        }
+        
+        let coreDataTrackers = store.trackers
+        var trackersWithoutCategory: [Tracker] = []
+        
+        for cdTracker in coreDataTrackers {
+            let tracker = Tracker(
+                id: cdTracker.id ?? UUID(),
+                title: cdTracker.title ?? "",
+                emoji: cdTracker.emoji ?? "",
+                color: (cdTracker.color as? UIColor) ?? .systemBlue,
+                schedule: cdTracker.schedule?.components(separatedBy: ",").compactMap { Int($0) } ?? [],
+                isHabit: cdTracker.isHabit
+            )
+            trackersWithoutCategory.append(tracker)
+        }
+        
+        if !trackersWithoutCategory.isEmpty {
+            categories = [TrackerCategory(title: "Без категории", trackers: trackersWithoutCategory)]
+        } else {
+            categories = []
+        }
+        updateVisibleCategories()
+        reloadPlaceholder()
+    }
 }
 
 extension TrackerViewController: UICollectionViewDataSource {
@@ -240,42 +281,64 @@ extension TrackerViewController: TrackerCellDelegate {
     func didTapCheckButton(cell: TrackerCell) {
         guard let indexPath = collectionView.indexPath(for: cell) else { return }
         let tracker = visibleCategories[indexPath.section].trackers[indexPath.row]
-        let record = TrackerRecord(trackerId: tracker.id, date: datePicker.date)
         
-        if completedTrackers.contains(record) {
+        let today = Calendar.current.startOfDay(for: datePicker.date)
+        let record = TrackerRecord(trackerId: tracker.id, date: today)
+        
+        if !completedTrackers.insert(record).inserted {
             completedTrackers.remove(record)
-        } else {
-            completedTrackers.insert(record)
         }
         collectionView.reloadItems(at: [indexPath])
     }
 }
 extension TrackerViewController: CreateTrackerDelegate {
-    
-    func didCreateTracker(name: String, schedule: [Int]) {
-        let newTracker = Tracker(
-            id: UUID(),
-            title: name,
-            emoji: "😪",
-            color: .green,
-            schedule: schedule,
-            isHabit: true
-        )
-        if let index = categories.firstIndex(where: { $0.title == "Без категории" }) {
-            var updatedTrackers = categories[index].trackers
-            updatedTrackers.append(newTracker)
-            categories[index] = TrackerCategory(title: "Без категории", trackers: updatedTrackers)
-        } else {
-            let newCategory = TrackerCategory(title: "Без категории", trackers: [newTracker])
-            categories.append(newCategory)
+    func didCreateTracker(name: String, schedule: [Int], emoji: String, color: UIColor) {
+        let categoryStore = TrackerCategoryStore()
+        
+        guard let defaultCategory = categoryStore.categories.first(where: { $0.title == "Без категории" }) else {
+            print("Категория не найдена! Создаем новую...")
+            
+            do {
+                let newCategory = try categoryStore.createCategory(title: "Без категории")
+                saveTracker(with: newCategory, name: name, schedule: schedule, emoji: emoji, color: color)
+            } catch {
+                print(" Не удалось создать категорию и трекер: \(error)")
+            }
+            return
         }
-        updateVisibleCategories()
-        reloadPlaceholder()
+        saveTracker(with: defaultCategory, name: name, schedule: schedule, emoji: emoji, color: color)
+    }
+    
+    private func saveTracker(with category: TrackerCategoryCoreData,
+                             name: String,
+                             schedule: [Int],
+                             emoji: String,
+                             color: UIColor) {
+        do {
+            try store.createTracker(
+                title: name,
+                emoji: emoji,
+                color: color,
+                schedule: schedule,
+                isHabit: true,
+                categoryTitle: category.title ?? "Без категории"
+            )
+            print("Трекер '\(name)' успешно сохранен!")
+            
+        } catch {
+            print("Не удалось сохранить трекер: \(error)")
+        }
     }
 }
 
 extension TrackerViewController: UISearchResultsUpdating {
     func updateSearchResults(for searchController: UISearchController) {
         updateVisibleCategories()
+    }
+}
+
+extension TrackerViewController: TrackerStoreDelegate {
+    func trackerStoreDidUpdate() {
+        loadTrackersFromStore()
     }
 }

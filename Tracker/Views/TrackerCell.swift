@@ -12,7 +12,6 @@ final class TrackerCell: UICollectionViewCell {
     // MARK: - UI Elements
     let cardView : UIView = {
         let view = UIView()
-        view.backgroundColor = .green
         view.layer.cornerRadius = 16
         view.clipsToBounds = true
         view.translatesAutoresizingMaskIntoConstraints = false
@@ -55,7 +54,6 @@ final class TrackerCell: UICollectionViewCell {
         let button = UIButton(type: .system)
         button.setImage(UIImage(systemName: "plus"), for: .normal)
         button.tintColor = .white
-        button.backgroundColor = .green
         button.layer.cornerRadius = 16
         button.clipsToBounds = true
         button.translatesAutoresizingMaskIntoConstraints = false
@@ -73,6 +71,8 @@ final class TrackerCell: UICollectionViewCell {
         emojiLabel.text = nil
         daysLabel.text = nil
         checkButton.setImage(nil, for: .normal)
+        cardView.backgroundColor = .clear
+        checkButton.backgroundColor = .clear
     }
     
     override init(frame: CGRect) {
@@ -138,6 +138,11 @@ final class TrackerCell: UICollectionViewCell {
         checkButton.setImage(UIImage(systemName: imageName), for: .normal)
         
         daysLabel.text = "\(completedDays) дней"
+        
+        cardView.backgroundColor = tracker.color
+        checkButton.backgroundColor = tracker.color
+
+        checkButton.alpha = isCompleted ? 0.6 : 1.0
     }
 }
 
