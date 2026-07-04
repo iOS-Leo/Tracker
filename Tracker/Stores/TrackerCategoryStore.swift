@@ -73,7 +73,7 @@ final class TrackerCategoryStore: NSObject {
         }
         return try createCategory(title: title)
     }
-}
+} 
 
 extension TrackerCategoryStore: NSFetchedResultsControllerDelegate {
     func controllerDidChangeContent(_ controller: NSFetchedResultsController<NSFetchRequestResult>) {
