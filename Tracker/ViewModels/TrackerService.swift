@@ -12,37 +12,42 @@ final class TrackerService {
     let trackerStore: TrackerStore
     private let categoryStore: TrackerCategoryStore
     
+    var onUpdate: (() -> Void)?
+    
     init(
         trackerStore: TrackerStore = TrackerStore(),
         categoryStore: TrackerCategoryStore = TrackerCategoryStore()
     ) {
         self.trackerStore = trackerStore
         self.categoryStore = categoryStore
+        self.trackerStore.delegate = self
     }
     
     // MARK: - Load
     
     func loadTrackers() -> [TrackerCategory] {
-        let coreDataTrackers = trackerStore.trackers
+        let categoryEntities = categoryStore.categories
         
-        let trackers = coreDataTrackers.map {
-            Tracker(
-                id: $0.id ?? UUID(),
-                title: $0.title ?? "",
-                emoji: $0.emoji ?? "",
-                color: ($0.color as? UIColor) ?? .systemBlue,
-                schedule: $0.schedule?.components(separatedBy: ",").compactMap { Int($0) } ?? [],
-                isHabit: $0.isHabit
-            )
+        return categoryEntities.map { categoryEntity in
+            let trackerEntities = categoryEntity.trackers?.allObjects as? [TrackerCoreData] ?? []
+            
+            let trackers = trackerEntities.map { trackerEntity in
+                Tracker(
+                    id: trackerEntity.id ?? UUID(),
+                    title: trackerEntity.title ?? "",
+                    emoji: trackerEntity.emoji ?? "",
+                    color: (trackerEntity.color as? UIColor) ?? .systemBlue,
+                    schedule: trackerEntity.schedule?.components(separatedBy: ",").compactMap { Int($0) } ?? [],
+                    isHabit: trackerEntity.isHabit
+                )
+            }
+            
+            return TrackerCategory(title: categoryEntity.title ?? "Без категории", trackers: trackers)
         }
-        
-        return trackers.isEmpty
-        ? []
-        : [TrackerCategory(title: "Без категории", trackers: trackers)]
     }
-
+    
     // MARK: - Create
-
+    
     func createTracker(
         name: String,
         schedule: [Int],
@@ -50,14 +55,18 @@ final class TrackerService {
         color: UIColor
     ) {
         let category: TrackerCategoryCoreData
-
+        
         if let existing = categoryStore.categories.first(where: { $0.title == "Без категории" }) {
             category = existing
         } else {
-            category = (try? categoryStore.createCategory(title: "Без категории"))
-                ?? categoryStore.categories.first!
+            if let newCategory = try? categoryStore.createCategory(title: "Без категории") {
+                category = newCategory
+            } else {
+                print("Ошибка: не удалось создать категорию")
+                return
+            }
         }
-
+        
         try? trackerStore.createTracker(
             title: name,
             emoji: emoji,
@@ -66,5 +75,11 @@ final class TrackerService {
             isHabit: true,
             categoryTitle: category.title ?? "Без категории"
         )
+    }
+}
+
+extension TrackerService: TrackerStoreDelegate {
+    func trackerStoreDidUpdate() {
+        onUpdate?()
     }
 }

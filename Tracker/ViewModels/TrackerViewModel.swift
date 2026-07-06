@@ -33,7 +33,10 @@ final class TrackerViewModel {
     
     init(service: TrackerService) {
         self.service = service
-        service.trackerStore.delegate = self
+        
+        service.onUpdate = { [weak self] in
+            self?.loadTrackers()
+        }
     }
     
     private func updateState() {
@@ -47,11 +50,11 @@ final class TrackerViewModel {
     func loadTrackers() {
         let loaded = service.loadTrackers()
         allCategories = loaded
-    
+        
         updateVisibleCategories(
-                date: Date(),
-                searchText: ""
-            )
+            date: Date(),
+            searchText: ""
+        )
     }
     
     func updateVisibleCategories(date: Date, searchText: String) {
@@ -84,7 +87,8 @@ final class TrackerViewModel {
         }
     }
     
-    func toggleTracker(_ tracker: Tracker, date: Date) {
+    func toggleTracker(at indexPath: IndexPath, date: Date) {
+        let tracker = tracker(at: indexPath)
         let today = Calendar.current.startOfDay(for: date)
         let record = TrackerRecord(trackerId: tracker.id, date: today)
         
@@ -121,16 +125,15 @@ final class TrackerViewModel {
         color: UIColor
     ) {
         service.createTracker(
-               name: name,
-               schedule: schedule,
-               emoji: emoji,
-               color: color
-           )
-
+            name: name,
+            schedule: schedule,
+            emoji: emoji,
+            color: color
+        )
+        
         loadTrackers()
-        updateVisibleCategories(date: Date(), searchText: "")
     }
-  
+    
     func makeCellModel(for tracker: Tracker, date: Date) -> TrackerCellModel {
         let isFutureDate = date > Date()
         let isCompleted = isTrackerCompleted(tracker, for: date)
@@ -151,13 +154,5 @@ final class TrackerViewModel {
         return makeCellModel(for: tracker, date: date)
     }
 }
-
-extension TrackerViewModel: TrackerStoreDelegate {
-    func trackerStoreDidUpdate() {
-        loadTrackers()
-    }
-}
-
-
 
 

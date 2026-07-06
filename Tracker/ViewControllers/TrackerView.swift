@@ -68,7 +68,7 @@ final class TrackerView: UIViewController {
     
     // MARK: - Data Models
     private let viewModel = TrackerViewModel(service: TrackerService())
-    private var categories = [TrackerCategory]()
+    //private var categories = [TrackerCategory]()
     
     
     // MARK: - Lifecycle
@@ -83,11 +83,11 @@ final class TrackerView: UIViewController {
             switch state {
             case .empty:
                 self.emptyStateView.isHidden = false
-                self.categories = []
+                //self.categories = []
                 
             case .content(let categories):
                 self.emptyStateView.isHidden = true
-                self.categories = categories
+                //self.categories = categories
             }
             
             self.collectionView.reloadData()
@@ -162,7 +162,7 @@ final class TrackerView: UIViewController {
 }
 extension TrackerView: UICollectionViewDataSource {
     func collectionView(_ collectionView: UICollectionView, numberOfItemsInSection section: Int) -> Int {
-        categories[section].trackers.count
+        viewModel.numberOfItems(in: section)
     }
     
     func collectionView(_ collectionView: UICollectionView, cellForItemAt indexPath: IndexPath) -> UICollectionViewCell {
@@ -173,15 +173,15 @@ extension TrackerView: UICollectionViewDataSource {
             return UICollectionViewCell()
         }
         
-        let tracker = categories[indexPath.section].trackers[indexPath.row]
-        let model = viewModel.makeCellModel(for: tracker, date: datePicker.date)
+        let model = viewModel.cellModel(at: indexPath, date: datePicker.date)
+        //let model = viewModel.makeCellModel(for: tracker, date: datePicker.date)
         cell.configure(with: model)
         cell.delegate = self
         return cell
     }
     
     func numberOfSections(in collectionView: UICollectionView) -> Int {
-        categories.count
+        viewModel.numberOfSections()
     }
 }
 
@@ -200,9 +200,9 @@ extension TrackerView: TrackerCellDelegate {
     
     func didTapCheckButton(cell: TrackerCell) {
         guard let indexPath = collectionView.indexPath(for: cell) else { return }
-        let tracker = categories[indexPath.section].trackers[indexPath.row]
+        //let tracker = categories[indexPath.section].trackers[indexPath.row]
         
-        viewModel.toggleTracker(tracker, date: datePicker.date)
+        viewModel.toggleTracker(at: indexPath, date: datePicker.date)
     }
 }
 extension TrackerView: CreateTrackerDelegate {
