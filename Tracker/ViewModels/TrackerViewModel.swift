@@ -27,9 +27,12 @@ final class TrackerViewModel {
     private var allCategories: [TrackerCategory] = []
     
     private(set) var visibleCategories: [TrackerCategory] = []
-    private var completedTrackers: Set<TrackerRecord> = []
+    //private var completedTrackers: Set<TrackerRecord> = []
     
     var onStateChanged: ((State) -> Void)?
+    
+    private var currentDate: Date = Date()
+        private var currentSearchText: String = ""
     
     init(service: TrackerService) {
         self.service = service
@@ -52,12 +55,15 @@ final class TrackerViewModel {
         allCategories = loaded
         
         updateVisibleCategories(
-            date: Date(),
-            searchText: ""
+            date: currentDate,
+            searchText: currentSearchText
         )
     }
     
     func updateVisibleCategories(date: Date, searchText: String) {
+        
+        self.currentDate = date
+        self.currentSearchText = searchText
         
         let base = allCategories
         
@@ -81,7 +87,10 @@ final class TrackerViewModel {
     
     
     func isTrackerCompleted(_ tracker: Tracker, for date: Date) -> Bool {
-        return completedTrackers.contains { record in
+        let completedRecords = service.loadCompletedTrackers()
+        let normalizedDate = Calendar.current.startOfDay(for: date)
+        
+        return completedRecords.contains { record in
             record.trackerId == tracker.id &&
             Calendar.current.isDate(record.date, inSameDayAs: date)
         }
@@ -92,14 +101,12 @@ final class TrackerViewModel {
         let today = Calendar.current.startOfDay(for: date)
         let record = TrackerRecord(trackerId: tracker.id, date: today)
         
-        if !completedTrackers.insert(record).inserted {
-            completedTrackers.remove(record)
-        }
-        updateState()
+        service.toggleTracker(trackerID: tracker.id, date: date)
     }
     
     func completedDaysCount(for tracker: Tracker) -> Int {
-        completedTrackers.filter { $0.trackerId == tracker.id }.count
+        let completedRecords = service.loadCompletedTrackers()
+        return completedRecords.filter { $0.trackerId == tracker.id }.count
     }
     
     func numberOfSections() -> Int {

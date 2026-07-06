@@ -19,19 +19,23 @@ final class TrackerRecordStore: NSObject {
         fetchedResultsController.fetchedObjects ?? []
     }
     
-    init(context: NSManagedObjectContext, trackerID: UUID) {
+    init(context: NSManagedObjectContext) {
         self.context = context
         super.init()
-        setupFetchedResultsController(trackerID: trackerID)
+        setupFetchedResultsController()
     }
     
-    private func setupFetchedResultsController(trackerID: UUID) {
+    convenience override init() {
+        guard let appDelegate = UIApplication.shared.delegate as? AppDelegate else {
+            let context = NSManagedObjectContext(concurrencyType: .mainQueueConcurrencyType)
+            self.init(context: context)
+            return
+        }
+        self.init(context: appDelegate.persistentContainer.viewContext)
+    }
+    
+    private func setupFetchedResultsController() {
         let request = TrackerRecordCoreData.fetchRequest()
-        
-        request.predicate = NSPredicate(
-            format: "tracker.id == %@",
-            trackerID as CVarArg
-        )
         
         request.sortDescriptors = [NSSortDescriptor(keyPath: \TrackerRecordCoreData.date, ascending: false)]
         
@@ -52,11 +56,30 @@ final class TrackerRecordStore: NSObject {
     
     func createRecord(date: Date, for tracker: TrackerCoreData) throws -> TrackerRecordCoreData {
         let record = TrackerRecordCoreData(context: context)
-        record.date = date
+        record.date = Calendar.current.startOfDay(for: date)
         record.tracker = tracker
         
         try context.save()
         return record
+    }
+    
+    func deleteRecord(for trackerId: UUID, date: Date) throws {
+        let normalizedDate = Calendar.current.startOfDay(for: date)
+        
+        let request = TrackerRecordCoreData.fetchRequest()
+        request.predicate = NSPredicate(
+            format: "tracker.id == %@ AND date == %@",
+            trackerId as CVarArg,
+            normalizedDate as NSDate
+        )
+        
+        let results = try context.fetch(request)
+        
+        for record in results {
+            context.delete(record)
+        }
+        
+        try context.save()
     }
 }
 

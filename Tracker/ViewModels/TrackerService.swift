@@ -11,16 +11,20 @@ final class TrackerService {
     
     let trackerStore: TrackerStore
     private let categoryStore: TrackerCategoryStore
+    private let recordStore: TrackerRecordStore
     
     var onUpdate: (() -> Void)?
     
     init(
         trackerStore: TrackerStore = TrackerStore(),
-        categoryStore: TrackerCategoryStore = TrackerCategoryStore()
+        categoryStore: TrackerCategoryStore = TrackerCategoryStore(),
+        recordStore: TrackerRecordStore = TrackerRecordStore()
     ) {
         self.trackerStore = trackerStore
         self.categoryStore = categoryStore
+        self.recordStore = recordStore
         self.trackerStore.delegate = self
+        self.recordStore.delegate = self
     }
     
     // MARK: - Load
@@ -45,6 +49,32 @@ final class TrackerService {
             return TrackerCategory(title: categoryEntity.title ?? "Без категории", trackers: trackers)
         }
     }
+    
+    func loadCompletedTrackers() -> Set<TrackerRecord> {
+            let records = recordStore.records
+            return Set(records.map {
+                TrackerRecord(
+                    trackerId: $0.tracker?.id ?? UUID(),
+                    date: $0.date ?? Date()
+                )
+            })
+        }
+    func toggleTracker(trackerID: UUID, date: Date) {
+            let normalizedDate = Calendar.current.startOfDay(for: date)
+            
+            let existingRecords = recordStore.records.filter {
+                $0.tracker?.id == trackerID &&
+                Calendar.current.isDate($0.date ?? Date(), inSameDayAs: normalizedDate)
+            }
+            
+            if !existingRecords.isEmpty {
+                try? recordStore.deleteRecord(for: trackerID, date: normalizedDate)
+            } else {
+                if let tracker = trackerStore.trackers.first(where: { $0.id == trackerID }) {
+                    try? recordStore.createRecord(date: normalizedDate, for: tracker)
+                }
+            }
+        }
     
     // MARK: - Create
     
@@ -78,8 +108,12 @@ final class TrackerService {
     }
 }
 
-extension TrackerService: TrackerStoreDelegate {
+extension TrackerService: TrackerStoreDelegate, TrackerRecordStoreDelegate {
     func trackerStoreDidUpdate() {
+        onUpdate?()
+    }
+    
+    func recordStoreDidUpdate() {
         onUpdate?()
     }
 }
