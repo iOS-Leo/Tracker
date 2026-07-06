@@ -132,17 +132,21 @@ final class TrackerCell: UICollectionViewCell {
         delegate?.didTapCheckButton(cell: self)
     }
     
-    // MARK: - Public Methods
-    func configure(with tracker: Tracker, isCompleted: Bool, completedDays: Int) {
-        let imageName = isCompleted ? "checkmark" : "plus"
-        checkButton.setImage(UIImage(systemName: imageName), for: .normal)
+    // MARK: - Public Methods 
+    func configure(with model: TrackerCellModel) {
         
-        daysLabel.text = "\(completedDays) дней"
+        titleLabel.text = model.title
+        emojiLabel.text = model.emoji
+        daysLabel.text = "\(model.completedDays) дней"
         
-        cardView.backgroundColor = tracker.color
-        checkButton.backgroundColor = tracker.color
+        cardView.backgroundColor = model.color
+        checkButton.backgroundColor = model.color
 
-        checkButton.alpha = isCompleted ? 0.6 : 1.0
+        let imageName = model.isCompleted ? "checkmark" : "plus"
+        checkButton.setImage(UIImage(systemName: imageName), for: .normal)
+
+        checkButton.alpha = model.isCompleted ? 0.6 : 1.0
+        checkButton.isEnabled = model.isEnabled
     }
 }
 

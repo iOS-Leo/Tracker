@@ -15,7 +15,7 @@ final class MainTabBarController: UITabBarController {
     }
     
     private func setupTabBar() {
-        let trackerVC = TrackerViewController()
+        let trackerVC = TrackerView()
         let trackerNavigationController = UINavigationController(rootViewController: trackerVC)
         trackerNavigationController.tabBarItem = UITabBarItem(title: "Трекеры",
                                                               image: UIImage(resource: .trackerIV),

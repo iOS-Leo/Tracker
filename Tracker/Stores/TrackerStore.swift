@@ -16,8 +16,6 @@ final class TrackerStore: NSObject {
     private var fetchedResultsController: NSFetchedResultsController<TrackerCoreData>!
     
     private let categoryStore: TrackerCategoryStore
-
-    
     
     var trackers: [TrackerCoreData] {
         fetchedResultsController.fetchedObjects ?? []
@@ -25,19 +23,19 @@ final class TrackerStore: NSObject {
     
     init(context: NSManagedObjectContext) {
         self.context = context
-        self.categoryStore = TrackerCategoryStore(context: context) 
+        self.categoryStore = TrackerCategoryStore(context: context)
         super.init()
         setupFetchedResultsController()
     }
     
     convenience override init() {
-            guard let appDelegate = UIApplication.shared.delegate as? AppDelegate else {
-                print("Ошибка: Не удалось найти AppDelegate. Используется временный контекст.")
-                self.init(context: NSManagedObjectContext(concurrencyType: .mainQueueConcurrencyType))
-                return
-            }
-            self.init(context: appDelegate.persistentContainer.viewContext)
+        guard let appDelegate = UIApplication.shared.delegate as? AppDelegate else {
+            print("Ошибка: Не удалось найти AppDelegate. Используется временный контекст.")
+            self.init(context: NSManagedObjectContext(concurrencyType: .mainQueueConcurrencyType))
+            return
         }
+        self.init(context: appDelegate.persistentContainer.viewContext)
+    }
     
     private func setupFetchedResultsController() {
         let request = TrackerCoreData.fetchRequest()
