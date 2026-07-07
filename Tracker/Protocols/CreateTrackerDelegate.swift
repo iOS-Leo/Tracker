@@ -8,5 +8,5 @@
 import UIKit
 
 protocol CreateTrackerDelegate: AnyObject {
-    func didCreateTracker(name: String, schedule: [Int], emoji: String, color: UIColor)
+    func didCreateTracker(name: String, schedule: [Int], emoji: String, color: UIColor,category: String)
 }

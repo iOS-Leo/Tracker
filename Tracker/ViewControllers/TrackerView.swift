@@ -1,5 +1,5 @@
 //
-//  TrackersViewController.swift
+//  TrackersView.swift
 //  Tracker
 //
 //  Created by Leo Gabuev on 27.05.2026.
@@ -67,8 +67,20 @@ final class TrackerView: UIViewController {
     }()
     
     // MARK: - Data Models
-    private let viewModel = TrackerViewModel(service: TrackerService())
-    //private var categories = [TrackerCategory]()
+    private let viewModel: TrackerViewModel
+    
+    init(viewModel: TrackerViewModel) {
+        self.viewModel = viewModel
+        super.init(nibName: nil, bundle: nil)
+    }
+    
+    convenience init() {
+        self.init(viewModel: TrackerViewModel(service: TrackerService()))
+    }
+    
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
     
     
     // MARK: - Lifecycle
@@ -83,11 +95,9 @@ final class TrackerView: UIViewController {
             switch state {
             case .empty:
                 self.emptyStateView.isHidden = false
-                //self.categories = []
                 
             case .content(let categories):
                 self.emptyStateView.isHidden = true
-                //self.categories = categories
             }
             
             self.collectionView.reloadData()
@@ -174,7 +184,6 @@ extension TrackerView: UICollectionViewDataSource {
         }
         
         let model = viewModel.cellModel(at: indexPath, date: datePicker.date)
-        //let model = viewModel.makeCellModel(for: tracker, date: datePicker.date)
         cell.configure(with: model)
         cell.delegate = self
         return cell
@@ -200,12 +209,15 @@ extension TrackerView: TrackerCellDelegate {
     
     func didTapCheckButton(cell: TrackerCell) {
         guard let indexPath = collectionView.indexPath(for: cell) else { return }
-        //let tracker = categories[indexPath.section].trackers[indexPath.row]
         
         viewModel.toggleTracker(at: indexPath, date: datePicker.date)
     }
 }
 extension TrackerView: CreateTrackerDelegate {
+    func didCreateTracker(name: String, schedule: [Int], emoji: String, color: UIColor, category: String) {
+        
+    }
+    
     func didCreateTracker(
         name: String,
         schedule: [Int],

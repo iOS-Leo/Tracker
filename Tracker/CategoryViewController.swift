@@ -2,72 +2,183 @@
 //  CategoryViewController.swift
 //  Tracker
 //
-//  Created by Leo Gabuev on 04.07.2026.
+//  Created by Leo Gabuev on 07.07.2026.
 //
+
 
 import UIKit
 
 final class CategoryViewController: UIViewController {
-
+    
     private let viewModel: CategoryViewModel
-    private let tableView = UITableView()
-
+    private var tableViewHeightConstraint: NSLayoutConstraint?
+    
+    private let titleLabel: UILabel = {
+        let label = UILabel()
+        label.text = "Категория"
+        label.font = UIFont.systemFont(ofSize: 16, weight: .medium)
+        label.textAlignment = .center
+        label.translatesAutoresizingMaskIntoConstraints = false
+        return label
+    }()
+    
+    private let tableView: UITableView = {
+        let table = UITableView()
+        table.register(CategoryCell.self, forCellReuseIdentifier: CategoryCell.reuseIdentifier)
+        table.isScrollEnabled = true
+        table.separatorInset = UIEdgeInsets(top: 0, left: 16, bottom: 0, right: 16)
+        table.layer.cornerRadius = 16
+        table.clipsToBounds = true
+        table.backgroundColor = UIColor(named: "Background [day]")
+        table.translatesAutoresizingMaskIntoConstraints = false
+        return table
+    }()
+    
+    private let emptyImageView: UIImageView = {
+        let imageView = UIImageView()
+        imageView.image = UIImage(named: "stub")
+        imageView.contentMode = .scaleAspectFit
+        imageView.translatesAutoresizingMaskIntoConstraints = false
+        return imageView
+    }()
+    
+    private let emptyLabel: UILabel = {
+        let label = UILabel()
+        label.text = "Привычки и события можно\nобъединить по смыслу"
+        label.font = .systemFont(ofSize: 17)
+        label.textColor = .gray
+        label.textAlignment = .center
+        label.numberOfLines = 0
+        label.translatesAutoresizingMaskIntoConstraints = false
+        return label
+    }()
+    
+    private lazy var addButton: UIButton = {
+        let button = UIButton(type: .system)
+        button.setTitle("Добавить категорию", for: .normal)
+        button.setTitleColor(.white, for: .normal)
+        button.backgroundColor = .black
+        button.layer.cornerRadius = 16
+        button.titleLabel?.font = UIFont.systemFont(ofSize: 16, weight: .medium)
+        button.addTarget(self, action: #selector(addButtonTapped), for: .touchUpInside)
+        button.translatesAutoresizingMaskIntoConstraints = false
+        return button
+    }()
+    
+    var onCategorySelected: ((TrackerCategoryCoreData) -> Void)?
+    
     init(viewModel: CategoryViewModel = CategoryViewModel(store: TrackerCategoryStore())) {
         self.viewModel = viewModel
         super.init(nibName: nil, bundle: nil)
     }
-
+    
     required init?(coder: NSCoder) {
         fatalError()
     }
-
+    
     override func viewDidLoad() {
         super.viewDidLoad()
-
         setupUI()
-
+        
         viewModel.onCategoriesChanged = { [weak self] in
-            self?.tableView.reloadData()
+            DispatchQueue.main.async {
+                self?.updateUI()
+            }
         }
         
-        tableView.reloadData()
+        addButton.addTarget(self, action: #selector(addButtonTapped), for: .touchUpInside)
+        updateUI()
     }
-
+    
     private func setupUI() {
-        view.addSubview(tableView)
-
-        tableView.translatesAutoresizingMaskIntoConstraints = false
-
+        [titleLabel, tableView, emptyImageView, emptyLabel, addButton].forEach {view.addSubview($0)}
+        
         NSLayoutConstraint.activate([
-            tableView.topAnchor.constraint(equalTo: view.topAnchor),
-            tableView.bottomAnchor.constraint(equalTo: view.bottomAnchor),
-            tableView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
-            tableView.trailingAnchor.constraint(equalTo: view.trailingAnchor)
+            titleLabel.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor, constant: 27),
+            titleLabel.centerXAnchor.constraint(equalTo: view.centerXAnchor),
+            
+            tableView.topAnchor.constraint(equalTo: titleLabel.bottomAnchor, constant: 38),
+            tableView.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 16),
+            tableView.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -16),
+            tableView.bottomAnchor.constraint(equalTo: addButton.topAnchor, constant: -16),
+            
+            emptyImageView.centerXAnchor.constraint(equalTo: view.centerXAnchor),
+            emptyImageView.centerYAnchor.constraint(equalTo: view.centerYAnchor, constant: -30),
+            emptyImageView.widthAnchor.constraint(equalToConstant: 80),
+            emptyImageView.heightAnchor.constraint(equalToConstant: 80),
+            
+            emptyLabel.topAnchor.constraint(equalTo: emptyImageView.bottomAnchor, constant: 16),
+            emptyLabel.centerXAnchor.constraint(equalTo: view.centerXAnchor),
+            emptyLabel.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 40),
+            emptyLabel.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -40),
+            
+            addButton.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 20),
+            addButton.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -20),
+            addButton.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor, constant: -20),
+            addButton.heightAnchor.constraint(equalToConstant: 60)
         ])
-
+        
         tableView.dataSource = self
         tableView.delegate = self
-        tableView.register(UITableViewCell.self, forCellReuseIdentifier: "cell")
+    }
+    
+    @objc private func addButtonTapped() {
+        showCreateCategoryScreen()
+    }
+    
+    private func updateUI() {
+        let hasCategories = !viewModel.categories.isEmpty
+        
+        emptyImageView.isHidden = hasCategories
+        emptyLabel.isHidden = hasCategories
+        tableView.isHidden = !hasCategories
+        
+        if hasCategories {
+            tableViewHeightConstraint?.constant = CGFloat(viewModel.categories.count) * 75
+            tableView.reloadData()
+        }
+        tableView.reloadData()
+    }
+    
+    private func showCreateCategoryScreen() {
+        let createVC = CreateCategoryViewController()
+        createVC.modalPresentationStyle = .pageSheet
+        
+        createVC.onCategoryCreated = { [weak self] name in
+            self?.viewModel.createCategory(name: name)
+        }
+        present(createVC, animated: true)
     }
 }
 
 extension CategoryViewController: UITableViewDataSource, UITableViewDelegate {
-
+    
     func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
         viewModel.categories.count
     }
-
+    
     func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
-
-        let cell = tableView.dequeueReusableCell(withIdentifier: "cell", for: indexPath)
-
+        guard let cell = tableView.dequeueReusableCell(
+            withIdentifier: CategoryCell.reuseIdentifier,
+            for: indexPath
+        ) as? CategoryCell else {
+            return UITableViewCell()
+        }
+        
         let category = viewModel.categories[indexPath.row]
-        cell.textLabel?.text = category.title
-
+        cell.configure(with: category)
+        
         return cell
     }
-
+    
     func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
-        viewModel.selectCategory(at: indexPath.row)
+        tableView.deselectRow(at: indexPath, animated: true)
+        let category = viewModel.categories[indexPath.row]
+        onCategorySelected?(category)
+        dismiss(animated: true)
+    }
+    
+    func tableView(_ tableView: UITableView, heightForRowAt indexPath: IndexPath) -> CGFloat {
+        75
     }
 }

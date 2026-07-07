@@ -28,6 +28,7 @@ final class IrregularEventViewController: BaseTrackerViewController  {
         guard !name.isEmpty else { return }
         guard let emoji = selectedEmoji else { return }
         guard let color = selectedColor else { return }
+        let categoryName = categoryViewModel.categoryName
         
         let allDays = [1, 2, 3, 4, 5, 6, 7]
         
@@ -35,7 +36,8 @@ final class IrregularEventViewController: BaseTrackerViewController  {
             name: name,
             schedule: allDays,
             emoji: emoji,
-            color: color
+            color: color,
+            category: categoryName
         )
         view.window?.rootViewController?.dismiss(animated: true, completion: nil)
     }
@@ -49,9 +51,10 @@ extension IrregularEventViewController: UITableViewDataSource {
     func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
         let cell = UITableViewCell(style: .subtitle, reuseIdentifier: "cell")
         cell.textLabel?.text = "Категория"
+        cell.detailTextLabel?.text = categoryViewModel.categoryName
+        cell.detailTextLabel?.textColor = .gray
         cell.accessoryType = .disclosureIndicator
         cell.backgroundColor = UIColor(named: "Background [day]")
-        cell.selectionStyle = .none
         cell.separatorInset = UIEdgeInsets(top: 0, left: 0, bottom: 0, right: .greatestFiniteMagnitude)
         return cell
     }
@@ -60,5 +63,10 @@ extension IrregularEventViewController: UITableViewDataSource {
 extension IrregularEventViewController: UITableViewDelegate {
     func tableView(_ tableView: UITableView, heightForRowAt indexPath: IndexPath) -> CGFloat {
         75
+    }
+    
+    func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
+        tableView.deselectRow(at: indexPath, animated: true)
+        showCategorySelection()
     }
 }

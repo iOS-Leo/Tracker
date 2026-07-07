@@ -32,11 +32,14 @@ final class NewHabitViewController: BaseTrackerViewController, ScheduleViewContr
         guard let emoji = selectedEmoji else { return }
         guard let color = selectedColor else { return }
         
+        let categoryName = categoryViewModel.categoryName
+        
         delegate?.didCreateTracker(
             name: name,
             schedule: selectedDays,
             emoji: emoji,
-            color: color
+            color: color,
+            category: categoryName
         )
         
         view.window?.rootViewController?.dismiss(animated: true, completion: nil)
@@ -92,9 +95,13 @@ extension NewHabitViewController: UITableViewDataSource, UITableViewDelegate {
         if indexPath.row == tableView.numberOfRows(inSection: indexPath.section) - 1 {
             cell.separatorInset = UIEdgeInsets(top: 0, left: 0, bottom: 0, right: .greatestFiniteMagnitude)
         }
-        
-        let titles = ["Категория", "Расписание"]
-        cell.textLabel?.text = titles[indexPath.row]
+        if indexPath.row == 0 {
+            cell.textLabel?.text = "Категория"
+            cell.detailTextLabel?.text = categoryViewModel.categoryName
+            cell.detailTextLabel?.textColor = .gray
+        } else {
+            cell.textLabel?.text = "Расписание"
+        }
         return cell
     }
     
@@ -104,7 +111,9 @@ extension NewHabitViewController: UITableViewDataSource, UITableViewDelegate {
     
     func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
         tableView.deselectRow(at: indexPath, animated: true)
-        if indexPath.row == 1 {
+        if indexPath.row == 0 {
+            showCategorySelection()
+        } else if indexPath.row == 1 {
             let scheduleVC = ScheduleViewController()
             scheduleVC.delegate = self
             present(scheduleVC, animated: true)

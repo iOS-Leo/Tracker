@@ -85,10 +85,10 @@ final class ScheduleViewController: UIViewController {
             titleLabel.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor, constant: 27),
             titleLabel.centerXAnchor.constraint(equalTo: view.centerXAnchor),
             
-            tableView.topAnchor.constraint(equalTo: titleLabel.bottomAnchor, constant: 24),
+            tableView.topAnchor.constraint(equalTo: titleLabel.bottomAnchor, constant: 38),
             tableView.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 16),
             tableView.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -16),
-            tableView.bottomAnchor.constraint(equalTo: doneButton.topAnchor, constant: -37),
+            //tableView.bottomAnchor.constraint(equalTo: doneButton.topAnchor, constant: -37),
             tableView.heightAnchor.constraint(equalToConstant: 7 * 75),
             
             doneButton.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 20),

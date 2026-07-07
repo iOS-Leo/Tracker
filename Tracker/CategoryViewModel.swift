@@ -12,6 +12,7 @@ final class CategoryViewModel: TrackerCategoryStoreDelegate {
     private let store: TrackerCategoryStore
 
     var onCategoriesChanged: (() -> Void)?
+    var onCategorySelected: ((TrackerCategoryCoreData) -> Void)?
     
     private(set) var selectedCategory: TrackerCategoryCoreData?
 
@@ -29,7 +30,12 @@ final class CategoryViewModel: TrackerCategoryStoreDelegate {
     }
 
     func selectCategory(at index: Int) {
-        let category = categories[index]
-        print("Selected:", category.title ?? "")
+            let category = categories[index]
+            selectedCategory = category
+            onCategorySelected?(category) 
+        }
+    
+    func createCategory(name: String) {
+            _ = try? store.createCategory(title: name)
     }
 }

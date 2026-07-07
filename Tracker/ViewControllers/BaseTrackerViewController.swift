@@ -12,6 +12,7 @@ class BaseTrackerViewController: UIViewController {
     var selectedDays: [Int] = []
     var selectedEmoji: String?
     var selectedColor: UIColor?
+    let categoryViewModel = CategorySelectionViewModel()
     
     let titleLabel: UILabel = {
         let label = UILabel()
@@ -107,6 +108,10 @@ class BaseTrackerViewController: UIViewController {
         validateForm()
         nameTextField.delegate = self
         nameTextField.addTarget(self, action: #selector(validateForm), for: .editingChanged)
+        
+        categoryViewModel.onCategoryChanged = { [weak self] in
+            self?.updateCategoryCell()
+        }
     }
     
     func additionalValidation() -> Bool {
@@ -117,13 +122,13 @@ class BaseTrackerViewController: UIViewController {
         let isNameFilled = !(nameTextField.text?.trimmingCharacters(in: .whitespaces).isEmpty ?? true)
         let isEmojiSelected = selectedEmoji != nil
         let isColorSelected = selectedColor != nil
-
+        
         let isFormValid =
-            isNameFilled &&
-            isEmojiSelected &&
-            isColorSelected &&
-            additionalValidation()
-
+        isNameFilled &&
+        isEmojiSelected &&
+        isColorSelected &&
+        additionalValidation()
+        
         createButton.isEnabled = isFormValid
         createButton.backgroundColor = isFormValid ? .black : .gray
     }
@@ -133,14 +138,14 @@ class BaseTrackerViewController: UIViewController {
     ) {
         collectionView.dataSource = collectionController
         collectionView.delegate = collectionController
-
+        
         collectionController.registerCells(for: collectionView)
-
+        
         collectionController.onSelectEmoji = { [weak self] emoji in
             self?.selectedEmoji = emoji
             self?.validateForm()
         }
-
+        
         collectionController.onSelectColor = { [weak self] color in
             self?.selectedColor = color
             self?.validateForm()
@@ -200,6 +205,25 @@ class BaseTrackerViewController: UIViewController {
     
     @objc func createButtonTapped() {
         
+    }
+    
+    func showCategorySelection() {
+        let categoryVC = CategoryViewController()
+        categoryVC.modalPresentationStyle = .pageSheet
+        
+        categoryVC.onCategorySelected = { [weak self] category in
+            self?.categoryViewModel.select(category)
+        }
+        
+        present(categoryVC, animated: true)
+    }
+    
+    func updateCategoryCell() {
+        let indexPath = IndexPath(row: 0, section: 0)
+        if let cell = tableView.cellForRow(at: indexPath) {
+            cell.detailTextLabel?.text = categoryViewModel.categoryName
+            cell.detailTextLabel?.textColor = .gray 
+        }
     }
     
     func setupTableView(dataSource: UITableViewDataSource, delegate: UITableViewDelegate) {
