@@ -11,7 +11,17 @@ final class CreateCategoryViewController: UIViewController {
     
     // MARK: - Properties
     var onCategoryCreated: ((String) -> Void)?
+    var onCategoryEdited: ((TrackerCategoryCoreData, String) -> Void)?
+        private var categoryToEdit: TrackerCategoryCoreData?
     
+    init(categoryToEdit: TrackerCategoryCoreData? = nil) {
+            self.categoryToEdit = categoryToEdit
+            super.init(nibName: nil, bundle: nil)
+        }
+
+        required init?(coder: NSCoder) {
+            fatalError("init(coder:) has not been implemented")
+        }
     // MARK: - UI Elements
     private let titleLabel: UILabel = {
         let label = UILabel()
@@ -95,6 +105,12 @@ final class CreateCategoryViewController: UIViewController {
     @objc private func doneTapped() {
         guard let categoryName = nameTextField.text?.trimmingCharacters(in: .whitespaces), !categoryName.isEmpty else { return }
         onCategoryCreated?(categoryName)
+        
+        if let category = categoryToEdit {
+                    onCategoryEdited?(category, categoryName)
+                } else {
+                    onCategoryCreated?(categoryName)
+                }
         dismiss(animated: true)
     }
 }

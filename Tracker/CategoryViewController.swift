@@ -12,6 +12,8 @@ final class CategoryViewController: UIViewController {
     
     private let viewModel: CategoryViewModel
     private var tableViewHeightConstraint: NSLayoutConstraint?
+    private var categoryToEdit: TrackerCategoryCoreData?
+    var onCategoryEdited: ((TrackerCategoryCoreData, String) -> Void)?
     
     private let titleLabel: UILabel = {
         let label = UILabel()
@@ -149,6 +151,28 @@ final class CategoryViewController: UIViewController {
         }
         present(createVC, animated: true)
     }
+    
+    private func editCategory(_ category: TrackerCategoryCoreData) {
+        let vc = CreateCategoryViewController(categoryToEdit: category)
+        vc.onCategoryEdited = { [weak self] editedCategory, newName in
+            self?.viewModel.editCategory(editedCategory, newTitle: newName)
+        }
+        present(vc, animated: true)
+    }
+    
+    private func showDeleteAlert(for category: TrackerCategoryCoreData) {
+        let alert = UIAlertController(title: "Уверены, что хотите удалить категорию?",
+                                      message: "Все привычки из этой категории удалятся",
+                                      preferredStyle: .actionSheet)
+        
+        alert.addAction(UIAlertAction(title: "Удалить", style: .destructive) { [weak self] _ in
+            self?.viewModel.deleteCategory(category)
+        })
+        
+        alert.addAction(UIAlertAction(title: "Отменить", style: .cancel))
+        
+        present(alert, animated: true)
+    }
 }
 
 extension CategoryViewController: UITableViewDataSource, UITableViewDelegate {
@@ -180,5 +204,21 @@ extension CategoryViewController: UITableViewDataSource, UITableViewDelegate {
     
     func tableView(_ tableView: UITableView, heightForRowAt indexPath: IndexPath) -> CGFloat {
         75
+    }
+    
+    func tableView(_ tableView: UITableView, contextMenuConfigurationForRowAt indexPath: IndexPath, point: CGPoint) -> UIContextMenuConfiguration? {
+        let category = viewModel.categories[indexPath.row]
+        
+        return UIContextMenuConfiguration(identifier: nil, previewProvider: nil) { _ in
+            let editAction = UIAction(title: "Редактировать") { [weak self] _ in
+                self?.editCategory(category)
+            }
+            
+            let deleteAction = UIAction(title: "Удалить", attributes: .destructive) { [weak self] _ in
+                self?.showDeleteAlert(for: category)
+            }
+            
+            return UIMenu(title: "", children: [editAction, deleteAction])
+        }
     }
 }

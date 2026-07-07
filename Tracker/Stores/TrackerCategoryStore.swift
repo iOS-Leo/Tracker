@@ -73,7 +73,17 @@ final class TrackerCategoryStore: NSObject {
         }
         return try createCategory(title: title)
     }
-} 
+    
+    func updateCategory(_ category: TrackerCategoryCoreData, with newTitle: String) throws {
+            category.title = newTitle
+            try context.save()
+        }
+        
+        func deleteCategory(_ category: TrackerCategoryCoreData) throws {
+            context.delete(category)
+            try context.save()
+        }
+}
 
 extension TrackerCategoryStore: NSFetchedResultsControllerDelegate {
     func controllerDidChangeContent(_ controller: NSFetchedResultsController<NSFetchRequestResult>) {
