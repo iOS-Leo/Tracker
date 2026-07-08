@@ -82,19 +82,20 @@ final class TrackerService {
         name: String,
         schedule: [Int],
         emoji: String,
-        color: UIColor
+        color: UIColor,
+        categoryTitle: String
     ) {
         let category: TrackerCategoryCoreData
         
-        if let existing = categoryStore.categories.first(where: { $0.title == "Без категории" }) {
+        if let existing = categoryStore.categories.first(where: { $0.title == categoryTitle }) {
             category = existing
         } else {
-            if let newCategory = try? categoryStore.createCategory(title: "Без категории") {
-                category = newCategory
-            } else {
-                print("Ошибка: не удалось создать категорию")
-                return
-            }
+            if let newCategory = try? categoryStore.createCategory(title: categoryTitle) {
+                        category = newCategory
+                    } else {
+                        print("Ошибка: не удалось создать категорию")
+                        return
+                    }
         }
         
         try? trackerStore.createTracker(

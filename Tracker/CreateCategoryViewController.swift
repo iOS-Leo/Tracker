@@ -104,7 +104,6 @@ final class CreateCategoryViewController: UIViewController {
     
     @objc private func doneTapped() {
         guard let categoryName = nameTextField.text?.trimmingCharacters(in: .whitespaces), !categoryName.isEmpty else { return }
-        //onCategoryCreated?(categoryName)
         
         if let category = categoryToEdit {
                     onCategoryEdited?(category, categoryName)

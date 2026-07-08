@@ -27,7 +27,6 @@ final class TrackerViewModel {
     private var allCategories: [TrackerCategory] = []
     
     private(set) var visibleCategories: [TrackerCategory] = []
-    //private var completedTrackers: Set<TrackerRecord> = []
     
     var onStateChanged: ((State) -> Void)?
     
@@ -129,13 +128,15 @@ final class TrackerViewModel {
         name: String,
         schedule: [Int],
         emoji: String,
-        color: UIColor
+        color: UIColor,
+        categoryTitle: String
     ) {
         service.createTracker(
             name: name,
             schedule: schedule,
             emoji: emoji,
-            color: color
+            color: color,
+            categoryTitle: categoryTitle
         )
         
         loadTrackers()

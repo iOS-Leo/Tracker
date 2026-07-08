@@ -89,6 +89,8 @@ final class TrackerView: UIViewController {
         collectionView.dataSource = self
         collectionView.delegate = self
         
+        collectionView.register(HeaderView.self, forSupplementaryViewOfKind: UICollectionView.elementKindSectionHeader, withReuseIdentifier: HeaderView.identifier)
+        
         viewModel.onStateChanged = { [weak self] state in
             guard let self else { return }
             
@@ -199,8 +201,31 @@ extension TrackerView: UICollectionViewDelegateFlowLayout {
         return CGSize(width: 167, height: 148)
     }
     
+    func collectionView(_ collectionView: UICollectionView, layout collectionViewLayout: UICollectionViewLayout, referenceSizeForHeaderInSection section: Int) -> CGSize {
+            return CGSize(width: collectionView.frame.width, height: 44)
+        }
+    
     func collectionView(_ collectionView: UICollectionView, layout collectionViewLayout: UICollectionViewLayout, insetForSectionAt section: Int) -> UIEdgeInsets {
-        return UIEdgeInsets(top: 54, left: 16, bottom: 12, right: 16)
+        return UIEdgeInsets(top: 0, left: 16, bottom: 12, right: 16)
+    }
+}
+
+extension TrackerView: UICollectionViewDelegate {
+    func collectionView(_ collectionView: UICollectionView, viewForSupplementaryElementOfKind kind: String, at indexPath: IndexPath) -> UICollectionReusableView {
+        guard kind == UICollectionView.elementKindSectionHeader else {
+            return UICollectionReusableView()
+        }
+        
+        let header = collectionView.dequeueReusableSupplementaryView(
+            ofKind: kind,
+            withReuseIdentifier: HeaderView.identifier,
+            for: indexPath
+        ) as! HeaderView
+        
+        let category = viewModel.category(at: indexPath.section)
+        header.configure(with: category.title)
+        
+        return header
     }
 }
 
@@ -215,23 +240,14 @@ extension TrackerView: TrackerCellDelegate {
 }
 extension TrackerView: CreateTrackerDelegate {
     func didCreateTracker(name: String, schedule: [Int], emoji: String, color: UIColor, category: String) {
-        
-    }
-    
-    func didCreateTracker(
-        name: String,
-        schedule: [Int],
-        emoji: String,
-        color: UIColor
-    ) {
         viewModel.createTracker(
-            name: name,
-            schedule: schedule,
-            emoji: emoji,
-            color: color
-        )
+                    name: name,
+                    schedule: schedule,
+                    emoji: emoji,
+                    color: color,
+                    categoryTitle: category  // ← Передаем категорию!
+                )
     }
-}
 
 extension TrackerView: UISearchResultsUpdating {
     func updateSearchResults(for searchController: UISearchController) {
