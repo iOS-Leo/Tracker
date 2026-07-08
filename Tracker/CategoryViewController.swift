@@ -70,6 +70,7 @@ final class CategoryViewController: UIViewController {
     var onCategorySelected: ((TrackerCategoryCoreData) -> Void)?
     
     init(viewModel: CategoryViewModel = CategoryViewModel(store: TrackerCategoryStore())) {
+        print("DEBUG: Создан новый CategoryViewController и новый Store")
         self.viewModel = viewModel
         super.init(nibName: nil, bundle: nil)
     }
@@ -87,22 +88,23 @@ final class CategoryViewController: UIViewController {
                 self?.updateUI()
             }
         }
-        
-        addButton.addTarget(self, action: #selector(addButtonTapped), for: .touchUpInside)
         updateUI()
     }
     
     private func setupUI() {
         [titleLabel, tableView, emptyImageView, emptyLabel, addButton].forEach {view.addSubview($0)}
+        tableViewHeightConstraint = tableView.heightAnchor.constraint(equalToConstant: 0)
+            tableViewHeightConstraint?.isActive = true
         
         NSLayoutConstraint.activate([
             titleLabel.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor, constant: 27),
             titleLabel.centerXAnchor.constraint(equalTo: view.centerXAnchor),
             
+            
+            
             tableView.topAnchor.constraint(equalTo: titleLabel.bottomAnchor, constant: 38),
             tableView.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 16),
             tableView.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -16),
-            tableView.bottomAnchor.constraint(equalTo: addButton.topAnchor, constant: -16),
             
             emptyImageView.centerXAnchor.constraint(equalTo: view.centerXAnchor),
             emptyImageView.centerYAnchor.constraint(equalTo: view.centerYAnchor, constant: -30),
@@ -137,7 +139,6 @@ final class CategoryViewController: UIViewController {
         
         if hasCategories {
             tableViewHeightConstraint?.constant = CGFloat(viewModel.categories.count) * 75
-            tableView.reloadData()
         }
         tableView.reloadData()
     }

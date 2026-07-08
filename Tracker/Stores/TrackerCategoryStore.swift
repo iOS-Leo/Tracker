@@ -34,6 +34,11 @@ final class TrackerCategoryStore: NSObject {
         self.init(context: appDelegate.persistentContainer.viewContext)
     }
     
+    deinit {
+        fetchedResultsController.delegate = nil
+        print("DEBUG: Store удален из памяти")
+    }
+    
     private func setupFetchedResultsController() {
         let request = TrackerCategoryCoreData.fetchRequest()
         
@@ -87,6 +92,7 @@ final class TrackerCategoryStore: NSObject {
 
 extension TrackerCategoryStore: NSFetchedResultsControllerDelegate {
     func controllerDidChangeContent(_ controller: NSFetchedResultsController<NSFetchRequestResult>) {
+        print("DEBUG: FRC прислал уведомление об изменении")
         delegate?.categoryStoreDidUpdate()
     }
 }
