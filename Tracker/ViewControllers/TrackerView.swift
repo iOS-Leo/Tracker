@@ -213,19 +213,53 @@ extension TrackerView: UICollectionViewDelegateFlowLayout {
 extension TrackerView: UICollectionViewDelegate {
     func collectionView(_ collectionView: UICollectionView, viewForSupplementaryElementOfKind kind: String, at indexPath: IndexPath) -> UICollectionReusableView {
         guard kind == UICollectionView.elementKindSectionHeader else {
-            return UICollectionReusableView()
+               return UICollectionReusableView()
+           }
+           
+           let header = collectionView.dequeueReusableSupplementaryView(
+               ofKind: kind,
+               withReuseIdentifier: HeaderView.identifier,
+               for: indexPath
+           ) as! HeaderView
+           
+           let title = viewModel.categoryTitle(for: indexPath.section)
+           header.configure(with: title)
+           
+           return header
+    }
+    
+    func collectionView(_ collectionView: UICollectionView, contextMenuConfigurationForItemAt indexPath: IndexPath, point: CGPoint) -> UIContextMenuConfiguration? {
+        let tracker = viewModel.tracker(at: indexPath)
+        
+        return UIContextMenuConfiguration(identifier: nil, previewProvider: nil) { _ in
+            let pinTitle = tracker.isPinned ? "Открепить" : "Закрепить"
+            
+            let pinAction = UIAction(title: pinTitle) { [weak self] _ in
+                self?.viewModel.togglePin(at: indexPath)
+            }
+            
+            let editAction = UIAction(
+                        title: "Редактировать",
+                    ) { [weak self] _ in
+                        self?.showEditTrackerScreen(at: indexPath)
+                    }
+            
+            let deleteAction = UIAction(title: "Удалить", attributes: .destructive) { [weak self] _ in
+                self?.viewModel.deleteTracker(at: indexPath)
+            }
+            
+            return UIMenu(title: "", children: [pinAction,editAction, deleteAction])
         }
-        
-        let header = collectionView.dequeueReusableSupplementaryView(
-            ofKind: kind,
-            withReuseIdentifier: HeaderView.identifier,
-            for: indexPath
-        ) as! HeaderView
-        
-        let category = viewModel.category(at: indexPath.section)
-        header.configure(with: category.title)
-        
-        return header
+    }
+    
+    private func showEditTrackerScreen(at indexPath: IndexPath) {
+        let tracker = viewModel.tracker(at: indexPath)
+        let editVC = NewHabitViewController()
+        editVC.trackerToEdit = tracker  // ← Передаём трекер
+        editVC.completedDaysCount = viewModel.completedDaysCount(for: tracker)
+        editVC.delegate = self
+        editVC.modalPresentationStyle = .pageSheet
+        present(editVC, animated: true)
     }
 }
 
@@ -241,13 +275,25 @@ extension TrackerView: TrackerCellDelegate {
 extension TrackerView: CreateTrackerDelegate {
     func didCreateTracker(name: String, schedule: [Int], emoji: String, color: UIColor, category: String) {
         viewModel.createTracker(
-                    name: name,
-                    schedule: schedule,
-                    emoji: emoji,
-                    color: color,
-                    categoryTitle: category  // ← Передаем категорию!
-                )
+            name: name,
+            schedule: schedule,
+            emoji: emoji,
+            color: color,
+            categoryTitle: category
+        )
     }
+    
+    func didUpdateTracker(tracker: Tracker, name: String, schedule: [Int], emoji: String, color: UIColor, category: String) {
+            viewModel.updateTracker(
+                trackerID: tracker.id,
+                name: name,
+                schedule: schedule,
+                emoji: emoji,
+                color: color,
+                categoryTitle: category
+            )
+        }
+}
 
 extension TrackerView: UISearchResultsUpdating {
     func updateSearchResults(for searchController: UISearchController) {

@@ -14,4 +14,5 @@ struct Tracker {
     let color: UIColor
     let schedule: [Int]
     let isHabit: Bool
+    let isPinned: Bool
 }

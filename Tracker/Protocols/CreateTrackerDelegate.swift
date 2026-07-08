@@ -9,4 +9,6 @@ import UIKit
 
 protocol CreateTrackerDelegate: AnyObject {
     func didCreateTracker(name: String, schedule: [Int], emoji: String, color: UIColor,category: String)
+    
+    func didUpdateTracker(tracker: Tracker, name: String, schedule: [Int], emoji: String, color: UIColor, category: String)
 }

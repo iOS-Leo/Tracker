@@ -42,7 +42,8 @@ final class TrackerService {
                     emoji: trackerEntity.emoji ?? "",
                     color: (trackerEntity.color as? UIColor) ?? .systemBlue,
                     schedule: trackerEntity.schedule?.components(separatedBy: ",").compactMap { Int($0) } ?? [],
-                    isHabit: trackerEntity.isHabit
+                    isHabit: trackerEntity.isHabit,
+                    isPinned: trackerEntity.isPinned
                 )
             }
             
@@ -78,6 +79,26 @@ final class TrackerService {
     
     // MARK: - Create
     
+    func togglePin(trackerID: UUID) {
+        guard let trackerEntity = trackerStore.fetchTracker(by: trackerID) else { return }
+        
+        do {
+            try trackerStore.togglePin(tracker: trackerEntity)
+        } catch {
+            print("Ошибка: \(error)")
+        }
+    }
+
+    func deleteTracker(trackerID: UUID) {
+        guard let trackerEntity = trackerStore.trackers.first(where: { $0.id == trackerID }) else { return }
+        
+        do {
+            try trackerStore.deleteTracker(trackerEntity)
+        } catch {
+            print("Ошибка при удалении: \(error)")
+        }
+    }
+    
     func createTracker(
         name: String,
         schedule: [Int],
@@ -105,6 +126,24 @@ final class TrackerService {
             schedule: schedule,
             isHabit: true,
             categoryTitle: category.title ?? "Без категории"
+        )
+    }
+    
+    func updateTracker(
+        trackerID: UUID,
+        name: String,
+        schedule: [Int],
+        emoji: String,
+        color: UIColor,
+        categoryTitle: String
+    ) {
+        try? trackerStore.updateTracker(
+            id: trackerID,
+            title: name,
+            emoji: emoji,
+            color: color,
+            schedule: schedule,
+            categoryTitle: categoryTitle
         )
     }
 }

@@ -12,12 +12,47 @@ final class NewHabitViewController: BaseTrackerViewController, ScheduleViewContr
     // MARK: - Properties
     weak var delegate: CreateTrackerDelegate?
     private let collectionController = TrackerCollectionController()
+    var trackerToEdit: Tracker?
+    var completedDaysCount: Int = 0
+    
+    private let daysCountLabel: UILabel = {
+        let label = UILabel()
+        label.font = .systemFont(ofSize: 32, weight: .bold)
+        label.textAlignment = .center
+        label.translatesAutoresizingMaskIntoConstraints = false
+        label.isHidden = true
+        return label
+    }()
     // MARK: - Lifecycle
     override func viewDidLoad() {
         super.viewDidLoad()
         setupTableView(dataSource: self, delegate: self)
         titleLabel.text = "Новая привычка"
         setupCollectionController(collectionController: collectionController)
+        
+        view.addSubview(daysCountLabel)
+            NSLayoutConstraint.activate([
+                daysCountLabel.topAnchor.constraint(equalTo: titleLabel.bottomAnchor, constant: 16),
+                daysCountLabel.centerXAnchor.constraint(equalTo: view.centerXAnchor)
+            ])
+            
+            if let tracker = trackerToEdit {
+                titleLabel.text = "Редактирование привычки"
+                nameTextField.text = tracker.title
+                selectedEmoji = tracker.emoji
+                selectedColor = tracker.color
+                selectedDays = tracker.schedule
+                
+                daysCountLabel.text = "\(completedDaysCount) \(pluralizeDays(completedDaysCount))"
+                daysCountLabel.isHidden = false
+                
+                updateScheduleCell(selectedDays: selectedDays)
+                validateForm()
+            } else {
+                titleLabel.text = "Новая привычка"
+                daysCountLabel.isHidden = true
+            }
+        view.insertSubview(daysCountLabel, belowSubview: titleLabel)
     }
     
     override func additionalValidation() -> Bool {
@@ -34,15 +69,36 @@ final class NewHabitViewController: BaseTrackerViewController, ScheduleViewContr
         
         let categoryName = categoryViewModel.categoryName
         
-        delegate?.didCreateTracker(
-            name: name,
-            schedule: selectedDays,
-            emoji: emoji,
-            color: color,
-            category: categoryName
-        )
+        if let tracker = trackerToEdit {
+               delegate?.didUpdateTracker(
+                   tracker: tracker,
+                   name: name,
+                   schedule: selectedDays,
+                   emoji: emoji,
+                   color: color,
+                   category: categoryName
+               )
+           } else {
+               delegate?.didCreateTracker(
+                   name: name,
+                   schedule: selectedDays,
+                   emoji: emoji,
+                   color: color,
+                   category: categoryName
+               )
+           }
         
         view.window?.rootViewController?.dismiss(animated: true, completion: nil)
+    }
+    
+    private func pluralizeDays(_ days: Int) -> String {
+        if days % 10 == 1 && days % 100 != 11 {
+            return "день"
+        } else if (2...4).contains(days % 10) && !(12...14).contains(days % 100) {
+            return "дня"
+        } else {
+            return "дней"
+        }
     }
     
     // MARK: - ScheduleViewControllerDelegate

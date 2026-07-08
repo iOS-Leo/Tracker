@@ -27,6 +27,8 @@ final class TrackerViewModel {
     private var allCategories: [TrackerCategory] = []
     
     private(set) var visibleCategories: [TrackerCategory] = []
+    private(set) var pinnedCategories: [TrackerCategory] = []
+    var completedDaysCount: Int = 0 
     
     var onStateChanged: ((State) -> Void)?
     
@@ -42,7 +44,7 @@ final class TrackerViewModel {
     }
     
     private func updateState() {
-        if visibleCategories.isEmpty {
+        if visibleCategories.isEmpty && pinnedCategories.isEmpty {
             onStateChanged?(.empty)
         } else {
             onStateChanged?(.content(visibleCategories))
@@ -70,18 +72,28 @@ final class TrackerViewModel {
         let selectedWeekday = calendar.component(.weekday, from: date)
         let filterText = searchText.lowercased()
         
-        visibleCategories = base.compactMap { category in
-            let trackers = category.trackers.filter { tracker in
-                let matchesDay = tracker.schedule.contains(selectedWeekday)
-                let matchesSearch = filterText.isEmpty || tracker.title.lowercased().contains(filterText)
-                return matchesDay && matchesSearch
+        let allVisibleCategories: [TrackerCategory] = base.compactMap { (category) -> TrackerCategory? in
+                let trackers = category.trackers.filter { tracker in
+                    let matchesDay = tracker.schedule.contains(selectedWeekday)
+                    let matchesSearch = filterText.isEmpty || tracker.title.lowercased().contains(filterText)
+                    return matchesDay && matchesSearch
+                }
+                
+                guard !trackers.isEmpty else { return nil }
+                return TrackerCategory(title: category.title, trackers: trackers)
             }
             
-            guard !trackers.isEmpty else { return nil }
-            return TrackerCategory(title: category.title, trackers: trackers)
-        }
-        
-        updateState()
+            pinnedCategories = allVisibleCategories.map { category in
+                let pinnedTrackers = category.trackers.filter { $0.isPinned }
+                return TrackerCategory(title: category.title, trackers: pinnedTrackers)
+            }.filter { !$0.trackers.isEmpty }
+            
+            visibleCategories = allVisibleCategories.map { category in
+                let regularTrackers = category.trackers.filter { !$0.isPinned }
+                return TrackerCategory(title: category.title, trackers: regularTrackers)
+            }.filter { !$0.trackers.isEmpty }
+            
+            updateState()
     }
     
     
@@ -95,6 +107,41 @@ final class TrackerViewModel {
         }
     }
     
+    func numberOfSections() -> Int {
+        let hasPinned = !pinnedCategories.isEmpty
+        return hasPinned ? 1 + visibleCategories.count : visibleCategories.count
+    }
+
+    func numberOfItems(in section: Int) -> Int {
+        if !pinnedCategories.isEmpty && section == 0 {
+            return pinnedCategories.reduce(0) { $0 + $1.trackers.count }
+        }
+        let adjustedSection = pinnedCategories.isEmpty ? section : section - 1
+        return visibleCategories[adjustedSection].trackers.count
+    }
+
+    func tracker(at indexPath: IndexPath) -> Tracker {
+        if !pinnedCategories.isEmpty && indexPath.section == 0 {
+            var currentIndex = 0
+            for category in pinnedCategories {
+                if currentIndex + category.trackers.count > indexPath.row {
+                    return category.trackers[indexPath.row - currentIndex]
+                }
+                currentIndex += category.trackers.count
+            }
+        }
+        let adjustedSection = pinnedCategories.isEmpty ? indexPath.section : indexPath.section - 1
+        return visibleCategories[adjustedSection].trackers[indexPath.row]
+    }
+
+    func categoryTitle(for section: Int) -> String {
+        if !pinnedCategories.isEmpty && section == 0 {
+            return "Закреплённые"
+        }
+        let adjustedSection = pinnedCategories.isEmpty ? section : section - 1
+        return visibleCategories[adjustedSection].title
+    }
+    
     func toggleTracker(at indexPath: IndexPath, date: Date) {
         let tracker = tracker(at: indexPath)
         let today = Calendar.current.startOfDay(for: date)
@@ -106,22 +153,6 @@ final class TrackerViewModel {
     func completedDaysCount(for tracker: Tracker) -> Int {
         let completedRecords = service.loadCompletedTrackers()
         return completedRecords.filter { $0.trackerId == tracker.id }.count
-    }
-    
-    func numberOfSections() -> Int {
-        visibleCategories.count
-    }
-    
-    func numberOfItems(in section: Int) -> Int {
-        visibleCategories[section].trackers.count
-    }
-    
-    func tracker(at indexPath: IndexPath) -> Tracker {
-        visibleCategories[indexPath.section].trackers[indexPath.row]
-    }
-    
-    func category(at section: Int) -> TrackerCategory {
-        visibleCategories[section]
     }
     
     func createTracker(
@@ -139,6 +170,45 @@ final class TrackerViewModel {
             categoryTitle: categoryTitle
         )
         
+        loadTrackers()
+    }
+    
+    func updateTracker(
+        at indexPath: IndexPath,
+        name: String,
+        schedule: [Int],
+        emoji: String,
+        color: UIColor,
+        categoryTitle: String
+    ) {
+        let tracker = tracker(at: indexPath)
+        service.updateTracker(
+            trackerID: tracker.id,
+            name: name,
+            schedule: schedule,
+            emoji: emoji,
+            color: color,
+            categoryTitle: categoryTitle
+        )
+        loadTrackers()
+    }
+    
+    func updateTracker(
+        trackerID: UUID,
+        name: String,
+        schedule: [Int],
+        emoji: String,
+        color: UIColor,
+        categoryTitle: String
+    ) {
+        service.updateTracker(
+            trackerID: trackerID,
+            name: name,
+            schedule: schedule,
+            emoji: emoji,
+            color: color,
+            categoryTitle: categoryTitle
+        )
         loadTrackers()
     }
     
@@ -160,6 +230,19 @@ final class TrackerViewModel {
     func cellModel(at indexPath: IndexPath, date: Date) -> TrackerCellModel {
         let tracker = tracker(at: indexPath)
         return makeCellModel(for: tracker, date: date)
+    }
+    
+    func togglePin(at indexPath: IndexPath) {
+        let tracker = self.tracker(at: indexPath)
+        service.togglePin(trackerID: tracker.id)
+        loadTrackers()
+    }
+
+    func deleteTracker(at indexPath: IndexPath) {
+        let tracker = self.tracker(at: indexPath)
+        service.deleteTracker(trackerID: tracker.id)
+        loadTrackers()
+
     }
 }
 
