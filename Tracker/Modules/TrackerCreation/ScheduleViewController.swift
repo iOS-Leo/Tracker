@@ -5,7 +5,6 @@
 //  Created by Leo Gabuev on 03.06.2026.
 //
 
-
 import UIKit
 
 final class ScheduleViewController: UIViewController {
@@ -16,67 +15,38 @@ final class ScheduleViewController: UIViewController {
     private let days = ["Понедельник", "Вторник", "Среда", "Четверг", "Пятница", "Суббота", "Воскресенье"]
     
     // MARK: - UI Elements
-    
-    private let titleLabel: UILabel = {
-        let label = UILabel()
-        label.text = "Расписание"
-        label.font = UIFont.systemFont(ofSize: 16, weight: .medium)
-        label.textAlignment = .center
-        label.translatesAutoresizingMaskIntoConstraints = false
-        return label
-    }()
+    private let titleLabel = UIFactory.makeTitleLabel(text: "Расписание")
     
     private let tableView: UITableView = {
         let table = UITableView()
-        table.register(UITableViewCell.self , forCellReuseIdentifier: "dayCell")
+        table.register(UITableViewCell.self, forCellReuseIdentifier: "dayCell")
         table.isScrollEnabled = false
         table.separatorInset = UIEdgeInsets(top: 0, left: 16, bottom: 0, right: 16)
+        table.layer.cornerRadius = 16
+        table.clipsToBounds = true
+        table.backgroundColor = UIColor(named: "Background [day]")
+        table.translatesAutoresizingMaskIntoConstraints = false
         return table
     }()
     
-    private let doneButton: UIButton = {
-        let button = UIButton(type: .system)
-        button.setTitle("Готово", for: .normal)
-        button.titleLabel?.font = UIFont.systemFont(ofSize: 16, weight: .medium)
-        button.setTitleColor(.white, for: .normal)
-        button.backgroundColor = .black
-        button.layer.cornerRadius = 16
-        button.clipsToBounds = true
-        button.translatesAutoresizingMaskIntoConstraints = false
-        return button
-    }()
+    private lazy var doneButton = UIFactory.makePrimaryButton(title: "Готово")
     
     // MARK: - Lifecycle
     override func viewDidLoad() {
         super.viewDidLoad()
-        
         setupUI()
         setupTableView()
-        doneButton.addTarget(self, action: #selector(doneButtonTapped), for: .touchUpInside)
     }
     
-    // MARK: - UI Setup
-    
-    @objc private func doneButtonTapped() {
-        let activeDays = selectedDays.filter { $0.value }.map { element in
-            element.key == 6 ? 1 : element.key + 2
-        }
-        
-        delegate?.didUpdateSchedule(selectedDays: activeDays.sorted())
-        dismiss(animated: true, completion: nil)
-    }
-    
-    func setupTableView() {
+    // MARK: - Private Methods
+    private func setupTableView() {
         tableView.dataSource = self
         tableView.delegate = self
-        
-        tableView.layer.cornerRadius = 16
-        tableView.clipsToBounds = true
-        tableView.translatesAutoresizingMaskIntoConstraints = false
-        tableView.backgroundColor = UIColor(named: "Background [day]")
     }
     
     private func setupUI() {
+        doneButton.addTarget(self, action: #selector(doneButtonTapped), for: .touchUpInside)
+        
         view.addSubview(titleLabel)
         view.addSubview(tableView)
         view.addSubview(doneButton)
@@ -88,7 +58,6 @@ final class ScheduleViewController: UIViewController {
             tableView.topAnchor.constraint(equalTo: titleLabel.bottomAnchor, constant: 38),
             tableView.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 16),
             tableView.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -16),
-            //tableView.bottomAnchor.constraint(equalTo: doneButton.topAnchor, constant: -37),
             tableView.heightAnchor.constraint(equalToConstant: 7 * 75),
             
             doneButton.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 20),
@@ -97,9 +66,18 @@ final class ScheduleViewController: UIViewController {
             doneButton.heightAnchor.constraint(equalToConstant: 60)
         ])
     }
+    
+    @objc private func doneButtonTapped() {
+        let activeDays = selectedDays.filter { $0.value }.map { element in
+            element.key == 6 ? 1 : element.key + 2
+        }
+        
+        delegate?.didUpdateSchedule(selectedDays: activeDays.sorted())
+        dismiss(animated: true)
+    }
 }
 
-// MARK: - UITableViewDataSource, UITableViewDelegate
+// MARK: - UITableViewDataSource
 extension ScheduleViewController: UITableViewDataSource {
     func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
         return days.count
@@ -126,6 +104,7 @@ extension ScheduleViewController: UITableViewDataSource {
     }
 }
 
+// MARK: - UITableViewDelegate
 extension ScheduleViewController: UITableViewDelegate {
     func tableView(_ tableView: UITableView, heightForRowAt indexPath: IndexPath) -> CGFloat {
         return 75

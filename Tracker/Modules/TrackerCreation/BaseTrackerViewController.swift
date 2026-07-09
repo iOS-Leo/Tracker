@@ -25,53 +25,18 @@ class BaseTrackerViewController: UIViewController {
         fatalError("init(coder:) has not been implemented")
     }
     
-    let titleLabel: UILabel = {
-        let label = UILabel()
-        label.text = "Новая привычка"
-        label.font = UIFont.systemFont(ofSize: 16, weight: .medium)
-        label.textAlignment = .center
-        return label
-    }()
+    let titleLabel = UIFactory.makeTitleLabel(text: "Новая привычка")
     
-    let nameTextField: UITextField = {
-        let textField = UITextField()
-        textField.placeholder = "Введите название трекера"
-        textField.font = .systemFont(ofSize: 17)
-        textField.textColor = .black
-        textField.backgroundColor = UIColor(named: "Background [day]")
-        textField.layer.cornerRadius = 16
-        textField.layer.masksToBounds = true
-        textField.translatesAutoresizingMaskIntoConstraints = false
-        textField.clearButtonMode = .whileEditing
-        
-        let paddingView = UIView(frame: CGRect(x: 0, y: 0, width: 16, height: 75))
-        textField.leftView = paddingView
-        textField.leftViewMode = .always
-        
-        return textField
-    }()
+    let nameTextField = UIFactory.makeTextField(placeholder: "Введите название трекера")
     
-    let inputStackView: UIStackView = {
-        let stack = UIStackView()
-        stack.axis = .vertical
-        stack.spacing = 8
-        return stack
-    }()
+    let inputStackView = UIFactory.makeVerticalStackView(spacing: 8)
     
-    lazy var createButton = makeButton(
-        title: "Создать",
-        bgColor: .gray,
-        textColor: .white,
-        action: #selector(createButtonTapped)
-    )
+    lazy var createButton = UIFactory.makePrimaryButton(title: "Создать")
     
-    lazy var cancelButton = makeButton(
-        title: "Отменить",
-        bgColor: .white,
-        textColor: .red,
-        borderColor: .red,
-        action: #selector(cancelButtonTapped)
-    )
+    lazy var cancelButton = UIFactory.makeSecondaryButton(title: "Отменить")
+    
+    
+    let buttonsStackView = UIFactory.makeHorizontalStackView(spacing: 8, distribution: .fillEqually)
     
     let tableView: UITableView = {
         let table = UITableView()
@@ -82,14 +47,7 @@ class BaseTrackerViewController: UIViewController {
         table.isScrollEnabled = false
         return table
     }()
-    
-    let buttonsStackView: UIStackView = {
-        let stack = UIStackView()
-        stack.axis = .horizontal
-        stack.spacing = 8
-        stack.distribution = .fillEqually
-        return stack
-    }()
+   
     
     let warningLabel: UILabel = {
         let label = UILabel()
@@ -165,12 +123,9 @@ class BaseTrackerViewController: UIViewController {
     
     private func setupBaseUI() {
         
-        inputStackView.axis = .vertical
-        inputStackView.spacing = 8
+        createButton.addTarget(self, action: #selector(createButtonTapped), for: .touchUpInside)
+        cancelButton.addTarget(self, action: #selector(cancelButtonTapped), for: .touchUpInside)
         
-        buttonsStackView.axis = .horizontal
-        buttonsStackView.spacing = 8
-        buttonsStackView.distribution = .fillEqually
         
         inputStackView.addArrangedSubview(nameTextField)
         inputStackView.addArrangedSubview(warningLabel)
@@ -241,28 +196,6 @@ class BaseTrackerViewController: UIViewController {
     func setupTableView(dataSource: UITableViewDataSource, delegate: UITableViewDelegate) {
         tableView.dataSource = dataSource
         tableView.delegate = delegate
-    }
-    
-    private func makeButton(title: String,
-                            bgColor: UIColor,
-                            textColor: UIColor,
-                            borderColor: UIColor? = nil,
-                            action: Selector) -> UIButton {
-        let button = UIButton(type: .system)
-        button.setTitle(title, for: .normal)
-        button.titleLabel?.font = .systemFont(ofSize: 16, weight: .medium)
-        button.layer.cornerRadius = 16
-        button.setTitleColor(textColor, for: .normal)
-        button.backgroundColor = bgColor
-        
-        if let borderColor {
-            button.layer.borderWidth = 1
-            button.layer.borderColor = borderColor.cgColor
-        }
-        
-        button.addTarget(self, action: action, for: .touchUpInside)
-        button.translatesAutoresizingMaskIntoConstraints = false
-        return button
     }
 }
 

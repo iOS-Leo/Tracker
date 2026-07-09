@@ -5,10 +5,13 @@
 //  Created by Leo Gabuev on 27.05.2026.
 //
 
-
 import UIKit
 
 final class TrackerView: UIViewController {
+    
+    // MARK: - Properties
+    private let viewModel: TrackerViewModel
+    private let trackerService: TrackerService
     
     // MARK: - UI Elements
     private lazy var datePicker: UIDatePicker = {
@@ -66,12 +69,9 @@ final class TrackerView: UIViewController {
         return cv
     }()
     
-    // MARK: - Data Models
-    private let viewModel: TrackerViewModel
-    private let trackerService: TrackerService
-    
+    // MARK: - Init
     init(service: TrackerService) {
-        self.trackerService = service  // ✅ ДОБАВИТЬ ЭТУ СТРОКУ
+        self.trackerService = service
         self.viewModel = TrackerViewModel(service: service)
         super.init(nibName: nil, bundle: nil)
     }
@@ -80,7 +80,6 @@ final class TrackerView: UIViewController {
         fatalError("init(coder:) has not been implemented")
     }
     
-    
     // MARK: - Lifecycle
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -88,6 +87,7 @@ final class TrackerView: UIViewController {
         collectionView.delegate = self
         
         collectionView.register(HeaderView.self, forSupplementaryViewOfKind: UICollectionView.elementKindSectionHeader, withReuseIdentifier: HeaderView.identifier)
+        collectionView.register(TrackerCell.self, forCellWithReuseIdentifier: "TrackerCell")
         
         viewModel.onStateChanged = { [weak self] state in
             guard let self else { return }
@@ -95,18 +95,17 @@ final class TrackerView: UIViewController {
             switch state {
             case .empty:
                 self.emptyStateView.isHidden = false
-                
-            case .content(let categories):
+            case .content:
                 self.emptyStateView.isHidden = true
             }
             
             self.collectionView.reloadData()
         }
+        
         setupNavigationBar()
         setupView()
         setupConstraints()
         
-        collectionView.register(TrackerCell.self, forCellWithReuseIdentifier: "TrackerCell")
         viewModel.loadTrackers()
     }
     
@@ -115,13 +114,12 @@ final class TrackerView: UIViewController {
         let createTrackerVC = CreateTrackerViewController(service: trackerService)
         createTrackerVC.delegate = self
         createTrackerVC.modalPresentationStyle = .pageSheet
-        present(createTrackerVC, animated: true, completion: nil)
+        present(createTrackerVC, animated: true)
     }
     
     @objc private func datePickerValueChanged(_ sender: UIDatePicker) {
         viewModel.updateVisibleCategories(date: datePicker.date, searchText: searchController.searchBar.text ?? "")
     }
-    
     
     // MARK: - Setup Methods
     private func setupView() {
@@ -138,11 +136,10 @@ final class TrackerView: UIViewController {
         navigationController?.navigationBar.prefersLargeTitles = true
         
         navigationItem.leftBarButtonItem = addButton
-        
-        datePicker.addTarget(self,action: #selector(datePickerValueChanged(_:)),for: .valueChanged)
         navigationItem.rightBarButtonItem = UIBarButtonItem(customView: datePicker)
-        
         navigationItem.searchController = searchController
+        
+        datePicker.addTarget(self, action: #selector(datePickerValueChanged(_:)), for: .valueChanged)
         searchController.searchResultsUpdater = self
     }
     
@@ -169,7 +166,19 @@ final class TrackerView: UIViewController {
             datePicker.widthAnchor.constraint(equalToConstant: 110)
         ])
     }
+    
+    private func showEditTrackerScreen(at indexPath: IndexPath) {
+        let tracker = viewModel.tracker(at: indexPath)
+        let editVC = NewHabitViewController(service: trackerService)
+        editVC.trackerToEdit = tracker
+        editVC.completedDaysCount = viewModel.completedDaysCount(for: tracker)
+        editVC.delegate = self
+        editVC.modalPresentationStyle = .pageSheet
+        present(editVC, animated: true)
+    }
 }
+
+// MARK: - UICollectionViewDataSource
 extension TrackerView: UICollectionViewDataSource {
     func collectionView(_ collectionView: UICollectionView, numberOfItemsInSection section: Int) -> Int {
         viewModel.numberOfItems(in: section)
@@ -194,36 +203,38 @@ extension TrackerView: UICollectionViewDataSource {
     }
 }
 
+// MARK: - UICollectionViewDelegateFlowLayout
 extension TrackerView: UICollectionViewDelegateFlowLayout {
     func collectionView(_ collectionView: UICollectionView, layout collectionViewLayout: UICollectionViewLayout, sizeForItemAt indexPath: IndexPath) -> CGSize {
-        return CGSize(width: 167, height: 148)
+        CGSize(width: 167, height: 148)
     }
     
     func collectionView(_ collectionView: UICollectionView, layout collectionViewLayout: UICollectionViewLayout, referenceSizeForHeaderInSection section: Int) -> CGSize {
-            return CGSize(width: collectionView.frame.width, height: 44)
-        }
+        CGSize(width: collectionView.frame.width, height: 44)
+    }
     
     func collectionView(_ collectionView: UICollectionView, layout collectionViewLayout: UICollectionViewLayout, insetForSectionAt section: Int) -> UIEdgeInsets {
-        return UIEdgeInsets(top: 0, left: 16, bottom: 12, right: 16)
+        UIEdgeInsets(top: 0, left: 16, bottom: 12, right: 16)
     }
 }
 
+// MARK: - UICollectionViewDelegate
 extension TrackerView: UICollectionViewDelegate {
     func collectionView(_ collectionView: UICollectionView, viewForSupplementaryElementOfKind kind: String, at indexPath: IndexPath) -> UICollectionReusableView {
         guard kind == UICollectionView.elementKindSectionHeader else {
-               return UICollectionReusableView()
-           }
-           
-           let header = collectionView.dequeueReusableSupplementaryView(
-               ofKind: kind,
-               withReuseIdentifier: HeaderView.identifier,
-               for: indexPath
-           ) as! HeaderView
-           
-           let title = viewModel.categoryTitle(for: indexPath.section)
-           header.configure(with: title)
-           
-           return header
+            return UICollectionReusableView()
+        }
+        
+        let header = collectionView.dequeueReusableSupplementaryView(
+            ofKind: kind,
+            withReuseIdentifier: HeaderView.identifier,
+            for: indexPath
+        ) as! HeaderView
+        
+        let title = viewModel.categoryTitle(for: indexPath.section)
+        header.configure(with: title)
+        
+        return header
     }
     
     func collectionView(_ collectionView: UICollectionView, contextMenuConfigurationForItemAt indexPath: IndexPath, point: CGPoint) -> UIContextMenuConfiguration? {
@@ -236,40 +247,28 @@ extension TrackerView: UICollectionViewDelegate {
                 self?.viewModel.togglePin(at: indexPath)
             }
             
-            let editAction = UIAction(
-                        title: "Редактировать",
-                    ) { [weak self] _ in
-                        self?.showEditTrackerScreen(at: indexPath)
-                    }
+            let editAction = UIAction(title: "Редактировать") { [weak self] _ in
+                self?.showEditTrackerScreen(at: indexPath)
+            }
             
             let deleteAction = UIAction(title: "Удалить", attributes: .destructive) { [weak self] _ in
                 self?.viewModel.deleteTracker(at: indexPath)
             }
             
-            return UIMenu(title: "", children: [pinAction,editAction, deleteAction])
+            return UIMenu(title: "", children: [pinAction, editAction, deleteAction])
         }
-    }
-    
-    private func showEditTrackerScreen(at indexPath: IndexPath) {
-        let tracker = viewModel.tracker(at: indexPath)
-        let editVC = NewHabitViewController(service: trackerService)
-        editVC.trackerToEdit = tracker  // ← Передаём трекер
-        editVC.completedDaysCount = viewModel.completedDaysCount(for: tracker)
-        editVC.delegate = self
-        editVC.modalPresentationStyle = .pageSheet
-        present(editVC, animated: true)
     }
 }
 
 // MARK: - TrackerCellDelegate
 extension TrackerView: TrackerCellDelegate {
-    
     func didTapCheckButton(cell: TrackerCell) {
         guard let indexPath = collectionView.indexPath(for: cell) else { return }
-        
         viewModel.toggleTracker(at: indexPath, date: datePicker.date)
     }
 }
+
+// MARK: - CreateTrackerDelegate
 extension TrackerView: CreateTrackerDelegate {
     func didCreateTracker(name: String, schedule: [Int], emoji: String, color: UIColor, category: String) {
         viewModel.createTracker(
@@ -282,17 +281,18 @@ extension TrackerView: CreateTrackerDelegate {
     }
     
     func didUpdateTracker(tracker: Tracker, name: String, schedule: [Int], emoji: String, color: UIColor, category: String) {
-            viewModel.updateTracker(
-                trackerID: tracker.id,
-                name: name,
-                schedule: schedule,
-                emoji: emoji,
-                color: color,
-                categoryTitle: category
-            )
-        }
+        viewModel.updateTracker(
+            trackerID: tracker.id,
+            name: name,
+            schedule: schedule,
+            emoji: emoji,
+            color: color,
+            categoryTitle: category
+        )
+    }
 }
 
+// MARK: - UISearchResultsUpdating
 extension TrackerView: UISearchResultsUpdating {
     func updateSearchResults(for searchController: UISearchController) {
         viewModel.updateVisibleCategories(date: datePicker.date, searchText: searchController.searchBar.text ?? "")

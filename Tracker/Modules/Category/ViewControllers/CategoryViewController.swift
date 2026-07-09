@@ -12,18 +12,10 @@ final class CategoryViewController: UIViewController {
     
     private let viewModel: CategoryViewModel
     private var tableViewHeightConstraint: NSLayoutConstraint?
-   // private var categoryToEdit: TrackerCategory?
-    //var onCategoryEdited: ((TrackerCategory, String) -> Void)?
-    //private let traвьckerService: TrackerService
     
-    private let titleLabel: UILabel = {
-        let label = UILabel()
-        label.text = "Категория"
-        label.font = UIFont.systemFont(ofSize: 16, weight: .medium)
-        label.textAlignment = .center
-        label.translatesAutoresizingMaskIntoConstraints = false
-        return label
-    }()
+    var onCategorySelected: ((TrackerCategory) -> Void)?
+    
+    private let titleLabel = UIFactory.makeTitleLabel(text: "Категория")
     
     private let tableView: UITableView = {
         let table = UITableView()
@@ -56,29 +48,16 @@ final class CategoryViewController: UIViewController {
         return label
     }()
     
-    private lazy var addButton: UIButton = {
-        let button = UIButton(type: .system)
-        button.setTitle("Добавить категорию", for: .normal)
-        button.setTitleColor(.white, for: .normal)
-        button.backgroundColor = .black
-        button.layer.cornerRadius = 16
-        button.titleLabel?.font = UIFont.systemFont(ofSize: 16, weight: .medium)
-        button.addTarget(self, action: #selector(addButtonTapped), for: .touchUpInside)
-        button.translatesAutoresizingMaskIntoConstraints = false
-        return button
-    }()
-    
-    var onCategorySelected: ((TrackerCategory) -> Void)?
+    private lazy var addButton = UIFactory.makePrimaryButton(title: "Добавить категорию")
     
     init(viewModel: CategoryViewModel) {
-            self.viewModel = viewModel
-            super.init(nibName: nil, bundle: nil)
-        }
+        self.viewModel = viewModel
+        super.init(nibName: nil, bundle: nil)
+    }
     
     required init?(coder: NSCoder) {
         fatalError("init(coder:) has not been implemented")
     }
-    
     
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -93,6 +72,7 @@ final class CategoryViewController: UIViewController {
     }
     
     private func setupUI() {
+        addButton.addTarget(self, action: #selector(addButtonTapped), for: .touchUpInside)
         [titleLabel, tableView, emptyImageView, emptyLabel, addButton].forEach {view.addSubview($0)}
         tableViewHeightConstraint = tableView.heightAnchor.constraint(equalToConstant: 0)
         tableViewHeightConstraint?.isActive = true
@@ -100,8 +80,6 @@ final class CategoryViewController: UIViewController {
         NSLayoutConstraint.activate([
             titleLabel.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor, constant: 27),
             titleLabel.centerXAnchor.constraint(equalTo: view.centerXAnchor),
-            
-            
             
             tableView.topAnchor.constraint(equalTo: titleLabel.bottomAnchor, constant: 38),
             tableView.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 16),

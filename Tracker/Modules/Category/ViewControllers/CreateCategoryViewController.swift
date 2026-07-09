@@ -14,7 +14,7 @@ final class CreateCategoryViewController: UIViewController {
     var onCategoryEdited: ((TrackerCategory, String) -> Void)?
     private var categoryToEdit: TrackerCategory?
     
-    init(categoryToEdit: TrackerCategory? = nil) {  // ✅ Исправь здесь
+    init(categoryToEdit: TrackerCategory? = nil) {
         self.categoryToEdit = categoryToEdit
         super.init(nibName: nil, bundle: nil)
     }
@@ -23,42 +23,11 @@ final class CreateCategoryViewController: UIViewController {
         fatalError("init(coder:) has not been implemented")
     }
     // MARK: - UI Elements
-    private let titleLabel: UILabel = {
-        let label = UILabel()
-        label.text = "Новая категория"
-        label.font = .systemFont(ofSize: 16, weight: .medium)
-        label.textAlignment = .center
-        label.translatesAutoresizingMaskIntoConstraints = false
-        return label
-    }()
+    private let titleLabel = UIFactory.makeTitleLabel(text: "Новая категория")
     
-    private let nameTextField: UITextField = {
-        let textField = UITextField()
-        textField.placeholder = "Введите название категории"
-        textField.font = .systemFont(ofSize: 17)
-        textField.backgroundColor = UIColor(named: "Background [day]") ?? UIColor(white: 0.95, alpha: 1)
-        textField.layer.cornerRadius = 16
-        textField.layer.masksToBounds = true
-        textField.translatesAutoresizingMaskIntoConstraints = false
-        textField.clearButtonMode = .whileEditing
-        
-        let paddingView = UIView(frame: CGRect(x: 0, y: 0, width: 16, height: 75))
-        textField.leftView = paddingView
-        textField.leftViewMode = .always
-        return textField
-    }()
+    private let nameTextField = UIFactory.makeTextField(placeholder: "Введите название категории")
     
-    private let doneButton: UIButton = {
-        let button = UIButton(type: .system)
-        button.setTitle("Готово", for: .normal)
-        button.setTitleColor(.white, for: .normal)
-        button.backgroundColor = .gray
-        button.layer.cornerRadius = 16
-        button.titleLabel?.font = .systemFont(ofSize: 17, weight: .medium)
-        button.isEnabled = false
-        button.translatesAutoresizingMaskIntoConstraints = false
-        return button
-    }()
+    private lazy var doneButton = UIFactory.makePrimaryButton(title: "Готово")
     
     // MARK: - Lifecycle
     override func viewDidLoad() {

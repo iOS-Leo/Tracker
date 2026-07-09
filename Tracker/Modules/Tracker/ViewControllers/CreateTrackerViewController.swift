@@ -9,30 +9,15 @@ import UIKit
 
 final class CreateTrackerViewController: UIViewController {
     
+    // MARK: - Properties
+    weak var delegate: CreateTrackerDelegate?
+    private let trackerService: TrackerService
+    
     // MARK: - UI Elements
-    private lazy var habitButton = makeButton(title: "Привычка", action: #selector(didTapHabit))
-    private lazy var irregularEventButton = makeButton(title: "Нерегулярное событие", action: #selector(didTapIrregular))
+    private let titleLabel = UIFactory.makeTitleLabel(text: "Создание трекера")
     
-    private let titleLabel: UILabel = {
-        let label = UILabel()
-        label.text = "Создание трекера"
-        label.textColor = .black
-        label.font = .systemFont(ofSize: 16, weight: .medium)
-        label.textAlignment = .center
-        label.translatesAutoresizingMaskIntoConstraints = false
-        return label
-    }()
-    
-    private func makeButton(title: String, action: Selector) -> UIButton {
-        let button = UIButton(type: .system)
-        button.setTitle(title, for: .normal)
-        button.setTitleColor(.white, for: .normal)
-        button.backgroundColor = .black
-        button.layer.cornerRadius = 16
-        button.addTarget(self, action: action, for: .touchUpInside)
-        button.translatesAutoresizingMaskIntoConstraints = false
-        return button
-    }
+    private lazy var habitButton = UIFactory.makePrimaryButton(title: "Привычка")
+    private lazy var irregularEventButton = UIFactory.makePrimaryButton(title: "Нерегулярное событие")
     
     private lazy var stackView: UIStackView = {
         let stack = UIStackView(arrangedSubviews: [habitButton, irregularEventButton])
@@ -42,10 +27,7 @@ final class CreateTrackerViewController: UIViewController {
         return stack
     }()
     
-    // MARK: - Properties
-    weak var delegate: CreateTrackerDelegate?
-    private let trackerService: TrackerService
-    
+    // MARK: - Init
     init(service: TrackerService) {
         self.trackerService = service
         super.init(nibName: nil, bundle: nil)
@@ -54,6 +36,7 @@ final class CreateTrackerViewController: UIViewController {
     required init?(coder: NSCoder) {
         fatalError("init(coder:) has not been implemented")
     }
+    
     // MARK: - Lifecycle
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -63,22 +46,23 @@ final class CreateTrackerViewController: UIViewController {
     
     // MARK: - Actions
     @objc private func didTapHabit() {
-        let nextVC = NewHabitViewController(service: trackerService)  // ✅ Передаем сервис
+        let nextVC = NewHabitViewController(service: trackerService)
         nextVC.delegate = self.delegate
         nextVC.modalPresentationStyle = .pageSheet
         present(nextVC, animated: true)
     }
     
     @objc private func didTapIrregular() {
-        let irregularVC = IrregularEventViewController(service: trackerService)  // ✅ Передаем сервис
+        let irregularVC = IrregularEventViewController(service: trackerService)
         irregularVC.delegate = self.delegate
         irregularVC.modalPresentationStyle = .pageSheet
-        
-        present(irregularVC, animated: true, completion: nil)
+        present(irregularVC, animated: true)
     }
     
     // MARK: - Setup UI
     private func setupUI() {
+        habitButton.addTarget(self, action: #selector(didTapHabit), for: .touchUpInside)
+        irregularEventButton.addTarget(self, action: #selector(didTapIrregular), for: .touchUpInside)
         
         view.addSubview(titleLabel)
         view.addSubview(stackView)
