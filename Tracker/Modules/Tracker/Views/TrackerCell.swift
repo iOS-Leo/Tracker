@@ -60,6 +60,15 @@ final class TrackerCell: UICollectionViewCell {
         return button
     }()
     
+    private let pinImageView: UIImageView = {
+        let imageView = UIImageView()
+        imageView.image = UIImage(named: "pin")
+        imageView.tintColor = .white
+        imageView.contentMode = .scaleAspectFit
+        imageView.translatesAutoresizingMaskIntoConstraints = false
+        return imageView
+    }()
+    
     // MARK: - Properties
     weak var delegate: TrackerCellDelegate?
     
@@ -73,6 +82,7 @@ final class TrackerCell: UICollectionViewCell {
         checkButton.setImage(nil, for: .normal)
         cardView.backgroundColor = .clear
         checkButton.backgroundColor = .clear
+        pinImageView.isHidden = true
     }
     
     override init(frame: CGRect) {
@@ -94,6 +104,7 @@ final class TrackerCell: UICollectionViewCell {
         
         cardView.addSubview(emojiContainerView)
         cardView.addSubview(titleLabel)
+        cardView.addSubview(pinImageView)
         emojiContainerView.addSubview(emojiLabel)
         
         NSLayoutConstraint.activate([
@@ -110,6 +121,11 @@ final class TrackerCell: UICollectionViewCell {
             
             emojiLabel.centerXAnchor.constraint(equalTo: emojiContainerView.centerXAnchor),
             emojiLabel.centerYAnchor.constraint(equalTo: emojiContainerView.centerYAnchor),
+            
+            pinImageView.topAnchor.constraint(equalTo: cardView.topAnchor, constant: 18),
+            pinImageView.trailingAnchor.constraint(equalTo: cardView.trailingAnchor, constant: -12),
+            pinImageView.widthAnchor.constraint(equalToConstant: 12),
+            pinImageView.heightAnchor.constraint(equalToConstant: 12),
             
             titleLabel.leadingAnchor.constraint(equalTo: cardView.leadingAnchor, constant: 12),
             titleLabel.trailingAnchor.constraint(equalTo: cardView.trailingAnchor, constant: -12),
@@ -147,6 +163,8 @@ final class TrackerCell: UICollectionViewCell {
 
         checkButton.alpha = model.isCompleted ? 0.6 : 1.0
         checkButton.isEnabled = model.isEnabled
+        
+        pinImageView.isHidden = !model.isPinned
     }
 }
 

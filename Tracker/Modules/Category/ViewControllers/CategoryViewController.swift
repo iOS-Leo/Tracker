@@ -12,6 +12,7 @@ final class CategoryViewController: UIViewController {
     
     private let viewModel: CategoryViewModel
     private var tableViewHeightConstraint: NSLayoutConstraint?
+    var selectedCategory: TrackerCategory?
     
     var onCategorySelected: ((TrackerCategory) -> Void)?
     
@@ -171,6 +172,13 @@ extension CategoryViewController: UITableViewDataSource, UITableViewDelegate {
         
         let category = viewModel.categories[indexPath.row]
         cell.configure(with: category)
+        
+        if let selected = selectedCategory, category.title == selected.title {
+            cell.accessoryType = .checkmark
+            cell.tintColor = .systemBlue // Синяя галочка
+        } else {
+            cell.accessoryType = .none
+        }
         
         return cell
     }

@@ -21,46 +21,36 @@ final class NewHabitViewController: BaseTrackerViewController, ScheduleViewContr
         fatalError("init(coder:) has not been implemented")
     }
     
-    private let daysCountLabel: UILabel = {
-        let label = UILabel()
-        label.font = .systemFont(ofSize: 32, weight: .bold)
-        label.textAlignment = .center
-        label.translatesAutoresizingMaskIntoConstraints = false
-        label.isHidden = true
-        return label
-    }()
-    
     // MARK: - Lifecycle
+    
     override func viewDidLoad() {
         super.viewDidLoad()
         setupTableView(dataSource: self, delegate: self)
         setupCollectionController(collectionController: collectionController)
         
-        view.addSubview(daysCountLabel)
-        view.insertSubview(daysCountLabel, belowSubview: titleLabel)
-        
-        NSLayoutConstraint.activate([
-            daysCountLabel.topAnchor.constraint(equalTo: titleLabel.bottomAnchor, constant: 16),
-            daysCountLabel.centerXAnchor.constraint(equalTo: view.centerXAnchor)
-        ])
+        setupDaysCountLabel()
         
         if let tracker = trackerToEdit {
-            // Режим редактирования
             titleLabel.text = "Редактирование привычки"
             nameTextField.text = tracker.title
             selectedEmoji = tracker.emoji
             selectedColor = tracker.color
             selectedDays = tracker.schedule
             
-            daysCountLabel.text = "\(completedDaysCount) \(pluralizeDays(completedDaysCount))"
-            daysCountLabel.isHidden = false
-            
+            updateDaysCountLabel() // ✅ Заполняем счетчик
             updateScheduleCell(selectedDays: selectedDays)
         } else {
-            // Режим создания
             titleLabel.text = "Новая привычка"
-            daysCountLabel.isHidden = true
         }
+        
+        NSLayoutConstraint.activate([
+            daysCountLabel.topAnchor.constraint(equalTo: titleLabel.bottomAnchor, constant: 40),
+            daysCountLabel.centerXAnchor.constraint(equalTo: view.centerXAnchor),
+            
+            inputStackView.topAnchor.constraint(equalTo: daysCountLabel.bottomAnchor, constant: 38),
+            
+            tableView.topAnchor.constraint(equalTo: inputStackView.bottomAnchor, constant: 24),
+        ])
         
         validateForm()
     }
@@ -108,16 +98,6 @@ final class NewHabitViewController: BaseTrackerViewController, ScheduleViewContr
     }
     
     // MARK: - Private Methods
-    private func pluralizeDays(_ days: Int) -> String {
-        if days % 10 == 1 && days % 100 != 11 {
-            return "день"
-        } else if (2...4).contains(days % 10) && !(12...14).contains(days % 100) {
-            return "дня"
-        } else {
-            return "дней"
-        }
-    }
-    
     func updateScheduleCell(selectedDays: [Int]) {
         let dayMapping = [1: "Вс", 2: "Пн", 3: "Вт", 4: "Ср", 5: "Чт", 6: "Пт", 7: "Сб"]
         let indexPath = IndexPath(row: 1, section: 0)

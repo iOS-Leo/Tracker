@@ -67,6 +67,14 @@ class BaseTrackerViewController: UIViewController {
         return collectionView
     }()
     
+    let daysCountLabel: UILabel = {
+        let label = UILabel()
+        label.font = .systemFont(ofSize: 32, weight: .bold)
+        label.textAlignment = .center
+        label.translatesAutoresizingMaskIntoConstraints = false
+        return label
+    }()
+    
     // MARK: - Init
     
     init(service: TrackerService) {
@@ -145,6 +153,7 @@ class BaseTrackerViewController: UIViewController {
         let categoryVM = trackerService.makeCategoryViewModel()
         let categoryVC = CategoryViewController(viewModel: categoryVM)
         categoryVC.modalPresentationStyle = .pageSheet
+        categoryVC.selectedCategory = categoryViewModel.selectedCategory
         
         categoryVC.onCategorySelected = { [weak self] category in
             self?.categoryViewModel.select(category)
@@ -166,35 +175,48 @@ class BaseTrackerViewController: UIViewController {
         tableView.delegate = delegate
     }
     
-    func handleCreateButtonTap(schedule: [Int], delegate: CreateTrackerDelegate?) {
-            let name = nameTextField.text ?? ""
-            guard !name.isEmpty else { return }
-            guard let emoji = selectedEmoji else { return }
-            guard let color = selectedColor else { return }
-            let categoryName = categoryViewModel.categoryName
-            
-            if let tracker = trackerToEdit {
-                delegate?.didUpdateTracker(
-                    tracker: tracker,
-                    name: name,
-                    schedule: schedule,
-                    emoji: emoji,
-                    color: color,
-                    category: categoryName
-                )
-            } else {
-                delegate?.didCreateTracker(
-                    name: name,
-                    schedule: schedule,
-                    emoji: emoji,
-                    color: color,
-                    category: categoryName,
-                    isHabit: false,
-                )
-            }
-            
-            dismiss(animated: true)
+    func setupDaysCountLabel() {
+        
+        if daysCountLabel.superview == nil {
+            view.addSubview(daysCountLabel)
         }
+        daysCountLabel.isHidden = (trackerToEdit == nil)
+    }
+    
+    func updateDaysCountLabel() {
+        guard let tracker = trackerToEdit else { return }
+        daysCountLabel.text = "\(completedDaysCount) \(pluralizeDays(completedDaysCount))"
+    }
+    
+    func handleCreateButtonTap(schedule: [Int], delegate: CreateTrackerDelegate?) {
+        let name = nameTextField.text ?? ""
+        guard !name.isEmpty else { return }
+        guard let emoji = selectedEmoji else { return }
+        guard let color = selectedColor else { return }
+        let categoryName = categoryViewModel.categoryName
+        
+        if let tracker = trackerToEdit {
+            delegate?.didUpdateTracker(
+                tracker: tracker,
+                name: name,
+                schedule: schedule,
+                emoji: emoji,
+                color: color,
+                category: categoryName
+            )
+        } else {
+            delegate?.didCreateTracker(
+                name: name,
+                schedule: schedule,
+                emoji: emoji,
+                color: color,
+                category: categoryName,
+                isHabit: false,
+            )
+        }
+        
+        dismiss(animated: true)
+    }
     
     // MARK: - Private Methods
     
@@ -219,13 +241,13 @@ class BaseTrackerViewController: UIViewController {
             titleLabel.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor, constant: 27),
             titleLabel.centerXAnchor.constraint(equalTo: view.centerXAnchor),
             
-            inputStackView.topAnchor.constraint(equalTo: titleLabel.bottomAnchor, constant: 38),
+            //inputStackView.topAnchor.constraint(equalTo: titleLabel.bottomAnchor, constant: 38),
             inputStackView.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 16),
             inputStackView.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -16),
             
             nameTextField.heightAnchor.constraint(equalToConstant: 75),
             
-            tableView.topAnchor.constraint(equalTo: inputStackView.bottomAnchor, constant: 24),
+            //tableView.topAnchor.constraint(equalTo: inputStackView.bottomAnchor, constant: 24),
             tableView.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 16),
             tableView.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -16),
             tableView.heightAnchor.constraint(equalToConstant: 150),
@@ -243,11 +265,21 @@ class BaseTrackerViewController: UIViewController {
     }
     
     private func findCategory(for tracker: Tracker) -> TrackerCategory? {
-            let categories = trackerService.loadTrackers()
-            return categories.first { category in
-                category.trackers.contains { $0.id == tracker.id }
-            }
+        let categories = trackerService.loadTrackers()
+        return categories.first { category in
+            category.trackers.contains { $0.id == tracker.id }
         }
+    }
+    
+    private func pluralizeDays(_ days: Int) -> String {
+        if days % 10 == 1 && days % 100 != 11 {
+            return "день"
+        } else if (2...4).contains(days % 10) && !(12...14).contains(days % 100) {
+            return "дня"
+        } else {
+            return "дней"
+        }
+    }
 }
 
 // MARK: - UITextFieldDelegate

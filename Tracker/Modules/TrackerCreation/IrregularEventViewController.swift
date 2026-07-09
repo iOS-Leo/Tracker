@@ -42,6 +42,25 @@ final class IrregularEventViewController: BaseTrackerViewController {
             selectedColor = tracker.color
         }
         
+        if let tracker = trackerToEdit {
+            nameTextField.text = tracker.title
+            selectedEmoji = tracker.emoji
+            selectedColor = tracker.color
+            
+            setupDaysCountLabel()
+            updateDaysCountLabel()
+        }
+        
+        NSLayoutConstraint.activate([
+            daysCountLabel.topAnchor.constraint(equalTo: titleLabel.bottomAnchor, constant: 40),
+            daysCountLabel.centerXAnchor.constraint(equalTo: view.centerXAnchor),
+            
+            inputStackView.topAnchor.constraint(equalTo: daysCountLabel.bottomAnchor, constant: 38),
+            
+            tableView.topAnchor.constraint(equalTo: inputStackView.bottomAnchor, constant: 24),
+        ])
+        
+        
         validateForm()
     }
     

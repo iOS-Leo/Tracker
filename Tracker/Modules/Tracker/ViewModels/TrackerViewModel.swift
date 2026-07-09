@@ -21,6 +21,7 @@ struct TrackerCellModel {
     let isCompleted: Bool
     let completedDays: Int
     let isEnabled: Bool
+    let isPinned: Bool
 }
 
 // MARK: - ViewModel
@@ -228,7 +229,8 @@ final class TrackerViewModel {
             color: tracker.color,
             isCompleted: isCompleted,
             completedDays: completedDays,
-            isEnabled: !isFutureDate
+            isEnabled: !isFutureDate,
+            isPinned: tracker.isPinned
         )
     }
     
