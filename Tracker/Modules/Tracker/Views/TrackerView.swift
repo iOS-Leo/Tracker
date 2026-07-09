@@ -75,7 +75,7 @@ final class TrackerView: UIViewController {
         self.viewModel = TrackerViewModel(service: service)
         super.init(nibName: nil, bundle: nil)
     }
-
+    
     required init?(coder: NSCoder) {
         fatalError("init(coder:) has not been implemented")
     }
@@ -92,9 +92,21 @@ final class TrackerView: UIViewController {
         viewModel.onStateChanged = { [weak self] state in
             guard let self else { return }
             
+            let isSearching = !(self.searchController.isActive &&
+                                !(self.searchController.searchBar.text?.isEmpty ?? true))
+            
             switch state {
             case .empty:
                 self.emptyStateView.isHidden = false
+                
+                if isSearching {
+                    self.emptyStateImageView.image = UIImage(resource: .stub)
+                    self.emptyStateLabel.text = "Что будем отслеживать?"
+                } else {
+                    self.emptyStateImageView.image = UIImage(resource: .errorStub)
+                    self.emptyStateLabel.text = "Ничего не найдено"
+                }
+                
             case .content:
                 self.emptyStateView.isHidden = true
             }

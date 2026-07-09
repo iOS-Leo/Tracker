@@ -23,12 +23,17 @@ final class NewHabitViewController: BaseTrackerViewController, ScheduleViewContr
     
     // MARK: - Lifecycle
     
+    // MARK: - Lifecycle
+    
     override func viewDidLoad() {
         super.viewDidLoad()
         setupTableView(dataSource: self, delegate: self)
         setupCollectionController(collectionController: collectionController)
         
-        setupDaysCountLabel()
+        // ✅ 1. Всегда добавляем лейбл во view (чтобы не было краша при активации констрейнтов)
+        if daysCountLabel.superview == nil {
+            view.addSubview(daysCountLabel)
+        }
         
         if let tracker = trackerToEdit {
             titleLabel.text = "Редактирование привычки"
@@ -37,23 +42,65 @@ final class NewHabitViewController: BaseTrackerViewController, ScheduleViewContr
             selectedColor = tracker.color
             selectedDays = tracker.schedule
             
-            updateDaysCountLabel() // ✅ Заполняем счетчик
+            updateDaysCountLabel()
             updateScheduleCell(selectedDays: selectedDays)
         } else {
             titleLabel.text = "Новая привычка"
         }
         
+        // ✅ 2. Управляем видимостью
+        daysCountLabel.isHidden = (trackerToEdit == nil)
+        
+        // ✅ 3. Выбираем правильный якорь для привязки поля ввода
+        let topAnchor: NSLayoutYAxisAnchor = (trackerToEdit != nil)
+            ? daysCountLabel.bottomAnchor
+            : titleLabel.bottomAnchor
+        
         NSLayoutConstraint.activate([
             daysCountLabel.topAnchor.constraint(equalTo: titleLabel.bottomAnchor, constant: 40),
             daysCountLabel.centerXAnchor.constraint(equalTo: view.centerXAnchor),
             
-            inputStackView.topAnchor.constraint(equalTo: daysCountLabel.bottomAnchor, constant: 38),
+            // Привязываем inputStackView к правильному элементу
+            inputStackView.topAnchor.constraint(equalTo: topAnchor, constant: 38),
             
             tableView.topAnchor.constraint(equalTo: inputStackView.bottomAnchor, constant: 24),
         ])
         
         validateForm()
     }
+    
+    
+//    override func viewDidLoad() {
+//        super.viewDidLoad()
+//        setupTableView(dataSource: self, delegate: self)
+//        setupCollectionController(collectionController: collectionController)
+//        
+//        setupDaysCountLabel()
+//        
+//        if let tracker = trackerToEdit {
+//            titleLabel.text = "Редактирование привычки"
+//            nameTextField.text = tracker.title
+//            selectedEmoji = tracker.emoji
+//            selectedColor = tracker.color
+//            selectedDays = tracker.schedule
+//            
+//            updateDaysCountLabel() // ✅ Заполняем счетчик
+//            updateScheduleCell(selectedDays: selectedDays)
+//        } else {
+//            titleLabel.text = "Новая привычка"
+//        }
+//        
+//        NSLayoutConstraint.activate([
+//            daysCountLabel.topAnchor.constraint(equalTo: titleLabel.bottomAnchor, constant: 40),
+//            daysCountLabel.centerXAnchor.constraint(equalTo: view.centerXAnchor),
+//            
+//            inputStackView.topAnchor.constraint(equalTo: daysCountLabel.bottomAnchor, constant: 38),
+//            
+//            tableView.topAnchor.constraint(equalTo: inputStackView.bottomAnchor, constant: 24),
+//        ])
+//        
+//        validateForm()
+//    }
     
     override func additionalValidation() -> Bool {
         !selectedDays.isEmpty
