@@ -11,15 +11,21 @@ final class MainTabBarController: UITabBarController {
     
     override func viewDidLoad() {
         super.viewDidLoad()
-        setupTabBar()
+        
+        guard let appDelegate = UIApplication.shared.delegate as? AppDelegate else { return }
+        let service = appDelegate.trackerService
+        
+        setupTabBar(service: service)
     }
     
-    private func setupTabBar() {
-        let trackerVC = TrackerView()
+    private func setupTabBar(service: TrackerService) {
+        let trackerVC = TrackerView(service: service)
         let trackerNavigationController = UINavigationController(rootViewController: trackerVC)
-        trackerNavigationController.tabBarItem = UITabBarItem(title: "Трекеры",
-                                                              image: UIImage(resource: .trackerIV),
-                                                              tag: 0)
+        trackerNavigationController.tabBarItem = UITabBarItem(
+            title: "Трекеры",
+            image: UIImage(resource: .trackerIV),
+            tag: 0
+        )
         
         let statsVC = StatisticViewController()
         let statsNavigationController = UINavigationController(rootViewController: statsVC)

@@ -25,15 +25,6 @@ final class TrackerCategoryStore: NSObject {
         setupFetchedResultsController()
     }
     
-    convenience override init() {
-        guard let appDelegate = UIApplication.shared.delegate as? AppDelegate else {
-            print("Ошибка: Не удалось найти AppDelegate")
-            self.init(context: NSManagedObjectContext(concurrencyType: .mainQueueConcurrencyType))
-            return
-        }
-        self.init(context: appDelegate.persistentContainer.viewContext)
-    }
-    
     deinit {
         fetchedResultsController.delegate = nil
         print("DEBUG: Store удален из памяти")
@@ -72,7 +63,7 @@ final class TrackerCategoryStore: NSObject {
         request.predicate = NSPredicate(format: "title == %@", title)
         
         let results = try context.fetch(request)
-
+        
         if let existingCategory = results.first {
             return existingCategory
         }
@@ -80,19 +71,42 @@ final class TrackerCategoryStore: NSObject {
     }
     
     func updateCategory(_ category: TrackerCategoryCoreData, with newTitle: String) throws {
-            category.title = newTitle
-            try context.save()
-        }
-        
-        func deleteCategory(_ category: TrackerCategoryCoreData) throws {
-            context.delete(category)
-            try context.save()
-        }
+        category.title = newTitle
+        try context.save()
+    }
+    
+    func deleteCategory(_ category: TrackerCategoryCoreData) throws {
+        context.delete(category)
+        try context.save()
+    }
 }
 
 extension TrackerCategoryStore: NSFetchedResultsControllerDelegate {
     func controllerDidChangeContent(_ controller: NSFetchedResultsController<NSFetchRequestResult>) {
         print("DEBUG: FRC прислал уведомление об изменении")
         delegate?.categoryStoreDidUpdate()
+    }
+}
+
+// TrackerCategoryStore.swift
+extension TrackerCategoryStore {
+    func loadCategories() -> [TrackerCategory] {
+        return categories.map { categoryEntity in
+            let trackerEntities = categoryEntity.trackers?.allObjects as? [TrackerCoreData] ?? []
+            
+            let trackers = trackerEntities.map { trackerEntity in
+                Tracker(
+                    id: trackerEntity.id ?? UUID(),
+                    title: trackerEntity.title ?? "",
+                    emoji: trackerEntity.emoji ?? "",
+                    color: (trackerEntity.color as? UIColor) ?? .systemBlue,
+                    schedule: trackerEntity.schedule?.components(separatedBy: ",").compactMap { Int($0) } ?? [],
+                    isHabit: trackerEntity.isHabit,
+                    isPinned: trackerEntity.isPinned
+                )
+            }
+            
+            return TrackerCategory(title: categoryEntity.title ?? "Без категории", trackers: trackers)
+        }
     }
 }

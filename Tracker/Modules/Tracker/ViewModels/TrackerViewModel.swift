@@ -144,8 +144,8 @@ final class TrackerViewModel {
     
     func toggleTracker(at indexPath: IndexPath, date: Date) {
         let tracker = tracker(at: indexPath)
-        let today = Calendar.current.startOfDay(for: date)
-        let record = TrackerRecord(trackerId: tracker.id, date: today)
+        //let today = Calendar.current.startOfDay(for: date)
+        //let record = TrackerRecord(trackerId: tracker.id, date: today)
         
         service.toggleTracker(trackerID: tracker.id, date: date)
     }

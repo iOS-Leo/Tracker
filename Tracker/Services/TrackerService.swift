@@ -6,6 +6,7 @@
 //
 
 import UIKit
+import CoreData
 
 final class TrackerService {
     
@@ -16,13 +17,19 @@ final class TrackerService {
     var onUpdate: (() -> Void)?
     
     init(
-        trackerStore: TrackerStore = TrackerStore(),
-        categoryStore: TrackerCategoryStore = TrackerCategoryStore(),
-        recordStore: TrackerRecordStore = TrackerRecordStore()
+        context: NSManagedObjectContext,
+        trackerStore: TrackerStore? = nil,
+        categoryStore: TrackerCategoryStore? = nil,
+        recordStore: TrackerRecordStore? = nil
     ) {
+        let categoryStore = categoryStore ?? TrackerCategoryStore(context: context)
+        let recordStore = recordStore ?? TrackerRecordStore(context: context)
+        let trackerStore = trackerStore ?? TrackerStore(context: context, categoryStore: categoryStore)
+        
         self.trackerStore = trackerStore
         self.categoryStore = categoryStore
         self.recordStore = recordStore
+        
         self.trackerStore.delegate = self
         self.recordStore.delegate = self
     }
@@ -30,52 +37,25 @@ final class TrackerService {
     // MARK: - Load
     
     func loadTrackers() -> [TrackerCategory] {
-        let categoryEntities = categoryStore.categories
-        
-        return categoryEntities.map { categoryEntity in
-            let trackerEntities = categoryEntity.trackers?.allObjects as? [TrackerCoreData] ?? []
-            
-            let trackers = trackerEntities.map { trackerEntity in
-                Tracker(
-                    id: trackerEntity.id ?? UUID(),
-                    title: trackerEntity.title ?? "",
-                    emoji: trackerEntity.emoji ?? "",
-                    color: (trackerEntity.color as? UIColor) ?? .systemBlue,
-                    schedule: trackerEntity.schedule?.components(separatedBy: ",").compactMap { Int($0) } ?? [],
-                    isHabit: trackerEntity.isHabit,
-                    isPinned: trackerEntity.isPinned
-                )
-            }
-            
-            return TrackerCategory(title: categoryEntity.title ?? "Без категории", trackers: trackers)
-        }
+        categoryStore.loadCategories()
     }
     
     func loadCompletedTrackers() -> Set<TrackerRecord> {
-            let records = recordStore.records
-            return Set(records.map {
-                TrackerRecord(
-                    trackerId: $0.tracker?.id ?? UUID(),
-                    date: $0.date ?? Date()
-                )
-            })
-        }
+        return recordStore.loadRecords()
+    }
     func toggleTracker(trackerID: UUID, date: Date) {
-            let normalizedDate = Calendar.current.startOfDay(for: date)
-            
-            let existingRecords = recordStore.records.filter {
-                $0.tracker?.id == trackerID &&
-                Calendar.current.isDate($0.date ?? Date(), inSameDayAs: normalizedDate)
-            }
-            
-            if !existingRecords.isEmpty {
+        let normalizedDate = Calendar.current.startOfDay(for: date)
+           
+        if recordStore.hasRecord(for: trackerID, date: normalizedDate) {
+                // Если есть — удаляем (снимаем галочку)
                 try? recordStore.deleteRecord(for: trackerID, date: normalizedDate)
             } else {
-                if let tracker = trackerStore.trackers.first(where: { $0.id == trackerID }) {
+                // Если нет — создаем (ставим галочку)
+                if let tracker = trackerStore.fetchTracker(by: trackerID) {
                     try? recordStore.createRecord(date: normalizedDate, for: tracker)
                 }
             }
-        }
+    }
     
     // MARK: - Create
     
@@ -88,7 +68,7 @@ final class TrackerService {
             print("Ошибка: \(error)")
         }
     }
-
+    
     func deleteTracker(trackerID: UUID) {
         guard let trackerEntity = trackerStore.trackers.first(where: { $0.id == trackerID }) else { return }
         
@@ -106,26 +86,13 @@ final class TrackerService {
         color: UIColor,
         categoryTitle: String
     ) {
-        let category: TrackerCategoryCoreData
-        
-        if let existing = categoryStore.categories.first(where: { $0.title == categoryTitle }) {
-            category = existing
-        } else {
-            if let newCategory = try? categoryStore.createCategory(title: categoryTitle) {
-                        category = newCategory
-                    } else {
-                        print("Ошибка: не удалось создать категорию")
-                        return
-                    }
-        }
-        
         try? trackerStore.createTracker(
             title: name,
             emoji: emoji,
             color: color,
             schedule: schedule,
             isHabit: true,
-            categoryTitle: category.title ?? "Без категории"
+            categoryTitle: categoryTitle  // ← Просто передаем название
         )
     }
     

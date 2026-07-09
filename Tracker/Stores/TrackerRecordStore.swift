@@ -25,15 +25,6 @@ final class TrackerRecordStore: NSObject {
         setupFetchedResultsController()
     }
     
-    convenience override init() {
-        guard let appDelegate = UIApplication.shared.delegate as? AppDelegate else {
-            let context = NSManagedObjectContext(concurrencyType: .mainQueueConcurrencyType)
-            self.init(context: context)
-            return
-        }
-        self.init(context: appDelegate.persistentContainer.viewContext)
-    }
-    
     private func setupFetchedResultsController() {
         let request = TrackerRecordCoreData.fetchRequest()
         
@@ -80,6 +71,23 @@ final class TrackerRecordStore: NSObject {
         }
         
         try context.save()
+    }
+    
+    func loadRecords() -> Set<TrackerRecord> {
+        return Set(records.map {
+            TrackerRecord(
+                trackerId: $0.tracker?.id ?? UUID(),
+                date: $0.date ?? Date()
+            )
+        })
+    }
+    
+    func hasRecord(for trackerId: UUID, date: Date) -> Bool {
+        let normalizedDate = Calendar.current.startOfDay(for: date)
+        return records.contains {
+            $0.tracker?.id == trackerId &&
+            Calendar.current.isDate($0.date ?? Date(), inSameDayAs: normalizedDate)
+        }
     }
 }
 

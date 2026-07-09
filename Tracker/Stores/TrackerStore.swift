@@ -20,29 +20,20 @@ final class TrackerStore: NSObject {
     var trackers: [TrackerCoreData] {
         fetchedResultsController.fetchedObjects ?? []
     }
-
-    init(context: NSManagedObjectContext) {
+    
+    init(context: NSManagedObjectContext, categoryStore: TrackerCategoryStore) {
         self.context = context
-        self.categoryStore = TrackerCategoryStore(context: context)
+        self.categoryStore = categoryStore
         super.init()
         setupFetchedResultsController()
-    }
-    
-    convenience override init() {
-        guard let appDelegate = UIApplication.shared.delegate as? AppDelegate else {
-            print("Ошибка: Не удалось найти AppDelegate. Используется временный контекст.")
-            self.init(context: NSManagedObjectContext(concurrencyType: .mainQueueConcurrencyType))
-            return
-        }
-        self.init(context: appDelegate.persistentContainer.viewContext)
     }
     
     private func setupFetchedResultsController() {
         let request = TrackerCoreData.fetchRequest()
         request.sortDescriptors = [
-                NSSortDescriptor(keyPath: \TrackerCoreData.isPinned, ascending: false),
-                NSSortDescriptor(keyPath: \TrackerCoreData.title, ascending: true)
-            ]
+            NSSortDescriptor(keyPath: \TrackerCoreData.isPinned, ascending: false),
+            NSSortDescriptor(keyPath: \TrackerCoreData.title, ascending: true)
+        ]
         
         fetchedResultsController = NSFetchedResultsController(
             fetchRequest: request,
@@ -84,7 +75,7 @@ final class TrackerStore: NSObject {
         tracker.isPinned.toggle()
         try context.save()
     }
-
+    
     func deleteTracker(_ tracker: TrackerCoreData) throws {
         context.delete(tracker)
         try context.save()

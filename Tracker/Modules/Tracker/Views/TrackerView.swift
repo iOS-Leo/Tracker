@@ -69,15 +69,11 @@ final class TrackerView: UIViewController {
     // MARK: - Data Models
     private let viewModel: TrackerViewModel
     
-    init(viewModel: TrackerViewModel) {
-        self.viewModel = viewModel
+    init(service: TrackerService) {
+        self.viewModel = TrackerViewModel(service: service)
         super.init(nibName: nil, bundle: nil)
     }
-    
-    convenience init() {
-        self.init(viewModel: TrackerViewModel(service: TrackerService()))
-    }
-    
+
     required init?(coder: NSCoder) {
         fatalError("init(coder:) has not been implemented")
     }
