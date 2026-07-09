@@ -10,11 +10,15 @@ import CoreData
 
 final class TrackerService {
     
+    // MARK: - Properties
+    
     let trackerStore: TrackerStore
     private let categoryStore: TrackerCategoryStore
     private let recordStore: TrackerRecordStore
     
     var onUpdate: (() -> Void)?
+    
+    // MARK: - Init
     
     init(
         context: NSManagedObjectContext,
@@ -34,30 +38,25 @@ final class TrackerService {
         self.recordStore.delegate = self
     }
     
-    // MARK: - Load
+    // MARK: - Public Methods
     
     func loadTrackers() -> [TrackerCategory] {
         categoryStore.loadCategories()
     }
     
     func loadCompletedTrackers() -> Set<TrackerRecord> {
-        return recordStore.loadRecords()
-    }
-    func toggleTracker(trackerID: UUID, date: Date) {
-        let normalizedDate = Calendar.current.startOfDay(for: date)
-           
-        if recordStore.hasRecord(for: trackerID, date: normalizedDate) {
-                // Если есть — удаляем (снимаем галочку)
-                try? recordStore.deleteRecord(for: trackerID, date: normalizedDate)
-            } else {
-                // Если нет — создаем (ставим галочку)
-                if let tracker = trackerStore.fetchTracker(by: trackerID) {
-                    try? recordStore.createRecord(date: normalizedDate, for: tracker)
-                }
-            }
+        recordStore.loadRecords()
     }
     
-    // MARK: - Create
+    func toggleTracker(trackerID: UUID, date: Date) {
+        let normalizedDate = Calendar.current.startOfDay(for: date)
+        
+        if recordStore.hasRecord(for: trackerID, date: normalizedDate) {
+            try? recordStore.deleteRecord(for: trackerID, date: normalizedDate)
+        } else if let tracker = trackerStore.fetchTracker(by: trackerID) {
+            try? recordStore.createRecord(date: normalizedDate, for: tracker)
+        }
+    }
     
     func togglePin(trackerID: UUID) {
         guard let trackerEntity = trackerStore.fetchTracker(by: trackerID) else { return }
@@ -70,7 +69,7 @@ final class TrackerService {
     }
     
     func deleteTracker(trackerID: UUID) {
-        guard let trackerEntity = trackerStore.trackers.first(where: { $0.id == trackerID }) else { return }
+        guard let trackerEntity = trackerStore.fetchTracker(by: trackerID) else { return }
         
         do {
             try trackerStore.deleteTracker(trackerEntity)
@@ -84,15 +83,16 @@ final class TrackerService {
         schedule: [Int],
         emoji: String,
         color: UIColor,
-        categoryTitle: String
+        categoryTitle: String,
+        isHabit: Bool
     ) {
         try? trackerStore.createTracker(
             title: name,
             emoji: emoji,
             color: color,
             schedule: schedule,
-            isHabit: true,
-            categoryTitle: categoryTitle  // ← Просто передаем название
+            isHabit: isHabit,
+            categoryTitle: categoryTitle
         )
     }
     
@@ -118,6 +118,8 @@ final class TrackerService {
         return CategoryViewModel(store: categoryStore)
     }
 }
+
+// MARK: - TrackerStoreDelegate, TrackerRecordStoreDelegate
 
 extension TrackerService: TrackerStoreDelegate, TrackerRecordStoreDelegate {
     func trackerStoreDidUpdate() {

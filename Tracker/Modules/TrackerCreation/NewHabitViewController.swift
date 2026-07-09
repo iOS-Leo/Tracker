@@ -7,13 +7,11 @@
 
 import UIKit
 
-final class NewHabitViewController: BaseTrackerViewController, ScheduleViewControllerDelegate  {
+final class NewHabitViewController: BaseTrackerViewController, ScheduleViewControllerDelegate {
     
     // MARK: - Properties
     weak var delegate: CreateTrackerDelegate?
     private let collectionController = TrackerCollectionController()
-    var trackerToEdit: Tracker?
-    var completedDaysCount: Int = 0
     
     override init(service: TrackerService) {
         super.init(service: service)
@@ -31,20 +29,23 @@ final class NewHabitViewController: BaseTrackerViewController, ScheduleViewContr
         label.isHidden = true
         return label
     }()
+    
     // MARK: - Lifecycle
     override func viewDidLoad() {
         super.viewDidLoad()
         setupTableView(dataSource: self, delegate: self)
-        titleLabel.text = "Новая привычка"
         setupCollectionController(collectionController: collectionController)
         
         view.addSubview(daysCountLabel)
+        view.insertSubview(daysCountLabel, belowSubview: titleLabel)
+        
         NSLayoutConstraint.activate([
             daysCountLabel.topAnchor.constraint(equalTo: titleLabel.bottomAnchor, constant: 16),
             daysCountLabel.centerXAnchor.constraint(equalTo: view.centerXAnchor)
         ])
         
         if let tracker = trackerToEdit {
+            // Режим редактирования
             titleLabel.text = "Редактирование привычки"
             nameTextField.text = tracker.title
             selectedEmoji = tracker.emoji
@@ -55,12 +56,13 @@ final class NewHabitViewController: BaseTrackerViewController, ScheduleViewContr
             daysCountLabel.isHidden = false
             
             updateScheduleCell(selectedDays: selectedDays)
-            validateForm()
         } else {
+            // Режим создания
             titleLabel.text = "Новая привычка"
             daysCountLabel.isHidden = true
         }
-        view.insertSubview(daysCountLabel, belowSubview: titleLabel)
+        
+        validateForm()
     }
     
     override func additionalValidation() -> Bool {
@@ -70,11 +72,9 @@ final class NewHabitViewController: BaseTrackerViewController, ScheduleViewContr
     // MARK: - Actions
     @objc override func createButtonTapped() {
         let name = nameTextField.text ?? ""
-        
         guard !name.isEmpty else { return }
         guard let emoji = selectedEmoji else { return }
         guard let color = selectedColor else { return }
-        
         let categoryName = categoryViewModel.categoryName
         
         if let tracker = trackerToEdit {
@@ -92,21 +92,12 @@ final class NewHabitViewController: BaseTrackerViewController, ScheduleViewContr
                 schedule: selectedDays,
                 emoji: emoji,
                 color: color,
-                category: categoryName
+                category: categoryName,
+                isHabit: true
             )
         }
         
         view.window?.rootViewController?.dismiss(animated: true, completion: nil)
-    }
-    
-    private func pluralizeDays(_ days: Int) -> String {
-        if days % 10 == 1 && days % 100 != 11 {
-            return "день"
-        } else if (2...4).contains(days % 10) && !(12...14).contains(days % 100) {
-            return "дня"
-        } else {
-            return "дней"
-        }
     }
     
     // MARK: - ScheduleViewControllerDelegate
@@ -117,33 +108,39 @@ final class NewHabitViewController: BaseTrackerViewController, ScheduleViewContr
     }
     
     // MARK: - Private Methods
+    private func pluralizeDays(_ days: Int) -> String {
+        if days % 10 == 1 && days % 100 != 11 {
+            return "день"
+        } else if (2...4).contains(days % 10) && !(12...14).contains(days % 100) {
+            return "дня"
+        } else {
+            return "дней"
+        }
+    }
+    
     func updateScheduleCell(selectedDays: [Int]) {
-        
-        let dayMapping = [
-            1: "Вс", 2: "Пн", 3: "Вт", 4: "Ср", 5: "Чт", 6: "Пт", 7: "Сб"
-        ]
-        
+        let dayMapping = [1: "Вс", 2: "Пн", 3: "Вт", 4: "Ср", 5: "Чт", 6: "Пт", 7: "Сб"]
         let indexPath = IndexPath(row: 1, section: 0)
         
-        if let cell = tableView.cellForRow(at: indexPath) {
-            if selectedDays.count == 7 {
-                cell.detailTextLabel?.text = "Каждый день"
-            } else if !selectedDays.isEmpty {
-                let sortedDays = selectedDays.sorted { (d1, d2) -> Bool in
-                    let order = [2, 3, 4, 5, 6, 7, 1]
-                    let index1 = order.firstIndex(of: d1) ?? order.count
-                    let index2 = order.firstIndex(of: d2) ?? order.count
-                    return index1 < index2
-                }
-                
-                let dayStrings = sortedDays.compactMap { dayMapping[$0] }
-                cell.detailTextLabel?.text = dayStrings.joined(separator: ", ")
-            } else {
-                cell.detailTextLabel?.text = ""
+        guard let cell = tableView.cellForRow(at: indexPath) else { return }
+        
+        if selectedDays.count == 7 {
+            cell.detailTextLabel?.text = "Каждый день"
+        } else if !selectedDays.isEmpty {
+            let sortedDays = selectedDays.sorted { d1, d2 in
+                let order = [2, 3, 4, 5, 6, 7, 1]
+                let index1 = order.firstIndex(of: d1) ?? order.count
+                let index2 = order.firstIndex(of: d2) ?? order.count
+                return index1 < index2
             }
+            let dayStrings = sortedDays.compactMap { dayMapping[$0] }
+            cell.detailTextLabel?.text = dayStrings.joined(separator: ", ")
+        } else {
+            cell.detailTextLabel?.text = ""
         }
     }
 }
+
 // MARK: - UITableViewDataSource, UITableViewDelegate
 extension NewHabitViewController: UITableViewDataSource, UITableViewDelegate {
     
@@ -159,6 +156,7 @@ extension NewHabitViewController: UITableViewDataSource, UITableViewDelegate {
         if indexPath.row == tableView.numberOfRows(inSection: indexPath.section) - 1 {
             cell.separatorInset = UIEdgeInsets(top: 0, left: 0, bottom: 0, right: .greatestFiniteMagnitude)
         }
+        
         if indexPath.row == 0 {
             cell.textLabel?.text = "Категория"
             cell.detailTextLabel?.text = categoryViewModel.categoryName

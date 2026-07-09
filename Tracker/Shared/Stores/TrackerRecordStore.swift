@@ -10,14 +10,17 @@ import CoreData
 
 final class TrackerRecordStore: NSObject {
     
+    // MARK: - Properties
+    
     weak var delegate: TrackerRecordStoreDelegate?
     private var fetchedResultsController: NSFetchedResultsController<TrackerRecordCoreData>!
-    
     private let context: NSManagedObjectContext
     
     var records: [TrackerRecordCoreData] {
         fetchedResultsController.fetchedObjects ?? []
     }
+    
+    // MARK: - Init
     
     init(context: NSManagedObjectContext) {
         self.context = context
@@ -25,9 +28,10 @@ final class TrackerRecordStore: NSObject {
         setupFetchedResultsController()
     }
     
+    // MARK: - Private Methods
+    
     private func setupFetchedResultsController() {
         let request = TrackerRecordCoreData.fetchRequest()
-        
         request.sortDescriptors = [NSSortDescriptor(keyPath: \TrackerRecordCoreData.date, ascending: false)]
         
         fetchedResultsController = NSFetchedResultsController(
@@ -41,13 +45,19 @@ final class TrackerRecordStore: NSObject {
         do {
             try fetchedResultsController.performFetch()
         } catch {
-            print(" Record FRC Error: \(error)")
+            print("Record FRC Error: \(error)")
         }
     }
     
+    private func normalizeDate(_ date: Date) -> Date {
+        return Calendar.current.startOfDay(for: date)
+    }
+    
+    // MARK: - Public Methods
+    
     func createRecord(date: Date, for tracker: TrackerCoreData) throws -> TrackerRecordCoreData {
         let record = TrackerRecordCoreData(context: context)
-        record.date = Calendar.current.startOfDay(for: date)
+        record.date = normalizeDate(date)
         record.tracker = tracker
         
         try context.save()
@@ -55,7 +65,7 @@ final class TrackerRecordStore: NSObject {
     }
     
     func deleteRecord(for trackerId: UUID, date: Date) throws {
-        let normalizedDate = Calendar.current.startOfDay(for: date)
+        let normalizedDate = normalizeDate(date)
         
         let request = TrackerRecordCoreData.fetchRequest()
         request.predicate = NSPredicate(
@@ -83,13 +93,15 @@ final class TrackerRecordStore: NSObject {
     }
     
     func hasRecord(for trackerId: UUID, date: Date) -> Bool {
-        let normalizedDate = Calendar.current.startOfDay(for: date)
+        let normalizedDate = normalizeDate(date)
         return records.contains {
             $0.tracker?.id == trackerId &&
             Calendar.current.isDate($0.date ?? Date(), inSameDayAs: normalizedDate)
         }
     }
 }
+
+// MARK: - NSFetchedResultsControllerDelegate
 
 extension TrackerRecordStore: NSFetchedResultsControllerDelegate {
     func controllerDidChangeContent(_ controller: NSFetchedResultsController<NSFetchRequestResult>) {

@@ -9,21 +9,20 @@ import UIKit
 
 class BaseTrackerViewController: UIViewController {
     
+    // MARK: - Properties
+    
     var selectedDays: [Int] = []
     var selectedEmoji: String?
     var selectedColor: UIColor?
+    
+    var trackerToEdit: Tracker?
+    var completedDaysCount: Int = 0
+    
     let categoryViewModel = CategorySelectionViewModel()
     
     private let trackerService: TrackerService
     
-    init(service: TrackerService) {
-        self.trackerService = service
-        super.init(nibName: nil, bundle: nil)
-    }
-    
-    required init?(coder: NSCoder) {
-        fatalError("init(coder:) has not been implemented")
-    }
+    // MARK: - UI Elements
     
     let titleLabel = UIFactory.makeTitleLabel(text: "Новая привычка")
     
@@ -34,7 +33,6 @@ class BaseTrackerViewController: UIViewController {
     lazy var createButton = UIFactory.makePrimaryButton(title: "Создать")
     
     lazy var cancelButton = UIFactory.makeSecondaryButton(title: "Отменить")
-    
     
     let buttonsStackView = UIFactory.makeHorizontalStackView(spacing: 8, distribution: .fillEqually)
     
@@ -47,7 +45,6 @@ class BaseTrackerViewController: UIViewController {
         table.isScrollEnabled = false
         return table
     }()
-   
     
     let warningLabel: UILabel = {
         let label = UILabel()
@@ -70,6 +67,19 @@ class BaseTrackerViewController: UIViewController {
         return collectionView
     }()
     
+    // MARK: - Init
+    
+    init(service: TrackerService) {
+        self.trackerService = service
+        super.init(nibName: nil, bundle: nil)
+    }
+    
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
+    
+    // MARK: - Lifecycle
+    
     override func viewDidLoad() {
         super.viewDidLoad()
         view.backgroundColor = .white
@@ -82,6 +92,8 @@ class BaseTrackerViewController: UIViewController {
             self?.updateCategoryCell()
         }
     }
+    
+    // MARK: - Public Methods
     
     func additionalValidation() -> Bool {
         true
@@ -120,6 +132,71 @@ class BaseTrackerViewController: UIViewController {
             self?.validateForm()
         }
     }
+    
+    @objc func cancelButtonTapped() {
+        dismiss(animated: true)
+    }
+    
+    @objc func createButtonTapped() {
+        
+    }
+    
+    func showCategorySelection() {
+        let categoryVM = trackerService.makeCategoryViewModel()
+        let categoryVC = CategoryViewController(viewModel: categoryVM)
+        categoryVC.modalPresentationStyle = .pageSheet
+        
+        categoryVC.onCategorySelected = { [weak self] category in
+            self?.categoryViewModel.select(category)
+        }
+        
+        present(categoryVC, animated: true)
+    }
+    
+    func updateCategoryCell() {
+        let indexPath = IndexPath(row: 0, section: 0)
+        if let cell = tableView.cellForRow(at: indexPath) {
+            cell.detailTextLabel?.text = categoryViewModel.categoryName
+            cell.detailTextLabel?.textColor = .gray
+        }
+    }
+    
+    func setupTableView(dataSource: UITableViewDataSource, delegate: UITableViewDelegate) {
+        tableView.dataSource = dataSource
+        tableView.delegate = delegate
+    }
+    
+    func handleCreateButtonTap(schedule: [Int], delegate: CreateTrackerDelegate?) {
+            let name = nameTextField.text ?? ""
+            guard !name.isEmpty else { return }
+            guard let emoji = selectedEmoji else { return }
+            guard let color = selectedColor else { return }
+            let categoryName = categoryViewModel.categoryName
+            
+            if let tracker = trackerToEdit {
+                delegate?.didUpdateTracker(
+                    tracker: tracker,
+                    name: name,
+                    schedule: schedule,
+                    emoji: emoji,
+                    color: color,
+                    category: categoryName
+                )
+            } else {
+                delegate?.didCreateTracker(
+                    name: name,
+                    schedule: schedule,
+                    emoji: emoji,
+                    color: color,
+                    category: categoryName,
+                    isHabit: false,
+                )
+            }
+            
+            dismiss(animated: true)
+        }
+    
+    // MARK: - Private Methods
     
     private func setupBaseUI() {
         
@@ -165,39 +242,15 @@ class BaseTrackerViewController: UIViewController {
             buttonsStackView.heightAnchor.constraint(equalToConstant: 60)])
     }
     
-    @objc func cancelButtonTapped() {
-        dismiss(animated: true)
-    }
-    
-    @objc func createButtonTapped() {
-        
-    }
-    
-    func showCategorySelection() {
-        let categoryVM = trackerService.makeCategoryViewModel()
-        let categoryVC = CategoryViewController(viewModel: categoryVM)
-        categoryVC.modalPresentationStyle = .pageSheet
-        
-        categoryVC.onCategorySelected = { [weak self] category in
-            self?.categoryViewModel.select(category)
+    private func findCategory(for tracker: Tracker) -> TrackerCategory? {
+            let categories = trackerService.loadTrackers()
+            return categories.first { category in
+                category.trackers.contains { $0.id == tracker.id }
+            }
         }
-        
-        present(categoryVC, animated: true)
-    }
-    
-    func updateCategoryCell() {
-        let indexPath = IndexPath(row: 0, section: 0)
-        if let cell = tableView.cellForRow(at: indexPath) {
-            cell.detailTextLabel?.text = categoryViewModel.categoryName
-            cell.detailTextLabel?.textColor = .gray
-        }
-    }
-    
-    func setupTableView(dataSource: UITableViewDataSource, delegate: UITableViewDelegate) {
-        tableView.dataSource = dataSource
-        tableView.delegate = delegate
-    }
 }
+
+// MARK: - UITextFieldDelegate
 
 extension BaseTrackerViewController: UITextFieldDelegate {
     func textField(_ textField: UITextField, shouldChangeCharactersIn range: NSRange, replacementString string: String) -> Bool {

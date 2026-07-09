@@ -169,12 +169,23 @@ final class TrackerView: UIViewController {
     
     private func showEditTrackerScreen(at indexPath: IndexPath) {
         let tracker = viewModel.tracker(at: indexPath)
-        let editVC = NewHabitViewController(service: trackerService)
-        editVC.trackerToEdit = tracker
-        editVC.completedDaysCount = viewModel.completedDaysCount(for: tracker)
-        editVC.delegate = self
-        editVC.modalPresentationStyle = .pageSheet
-        present(editVC, animated: true)
+        let completedDays = viewModel.completedDaysCount(for: tracker)
+        
+        if tracker.isHabit {
+            let editVC = NewHabitViewController(service: trackerService)
+            editVC.trackerToEdit = tracker
+            editVC.completedDaysCount = completedDays
+            editVC.delegate = self
+            editVC.modalPresentationStyle = .pageSheet
+            present(editVC, animated: true)
+        } else {
+            let editVC = IrregularEventViewController(service: trackerService)
+            editVC.trackerToEdit = tracker
+            editVC.completedDaysCount = completedDays
+            editVC.delegate = self
+            editVC.modalPresentationStyle = .pageSheet
+            present(editVC, animated: true)
+        }
     }
 }
 
@@ -270,13 +281,14 @@ extension TrackerView: TrackerCellDelegate {
 
 // MARK: - CreateTrackerDelegate
 extension TrackerView: CreateTrackerDelegate {
-    func didCreateTracker(name: String, schedule: [Int], emoji: String, color: UIColor, category: String) {
+    func didCreateTracker(name: String, schedule: [Int], emoji: String, color: UIColor, category: String,isHabit: Bool) {
         viewModel.createTracker(
             name: name,
             schedule: schedule,
             emoji: emoji,
             color: color,
-            categoryTitle: category
+            categoryTitle: category,
+            isHabit: isHabit
         )
     }
     

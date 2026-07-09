@@ -10,8 +10,9 @@ import CoreData
 
 final class TrackerCategoryStore: NSObject {
     
-    weak var delegate: TrackerCategoryStoreDelegate?
+    // MARK: - Properties
     
+    weak var delegate: TrackerCategoryStoreDelegate?
     private let context: NSManagedObjectContext
     private var fetchedResultsController: NSFetchedResultsController<TrackerCategoryCoreData>!
     
@@ -19,9 +20,11 @@ final class TrackerCategoryStore: NSObject {
         fetchedResultsController.fetchedObjects ?? []
     }
     
+    // MARK: - Init
+    
     init(context: NSManagedObjectContext) {
         self.context = context
-        super .init()
+        super.init()
         setupFetchedResultsController()
     }
     
@@ -30,9 +33,10 @@ final class TrackerCategoryStore: NSObject {
         print("DEBUG: Store удален из памяти")
     }
     
+    // MARK: - Private Methods
+    
     private func setupFetchedResultsController() {
         let request = TrackerCategoryCoreData.fetchRequest()
-        
         request.sortDescriptors = [NSSortDescriptor(keyPath: \TrackerCategoryCoreData.title, ascending: true)]
         
         fetchedResultsController = NSFetchedResultsController(
@@ -49,6 +53,8 @@ final class TrackerCategoryStore: NSObject {
             print("Category FRC Error: \(error)")
         }
     }
+    
+    // MARK: - Public Methods
     
     func createCategory(title: String) throws -> TrackerCategoryCoreData {
         let category = TrackerCategoryCoreData(context: context)
@@ -81,6 +87,8 @@ final class TrackerCategoryStore: NSObject {
     }
 }
 
+// MARK: - NSFetchedResultsControllerDelegate
+
 extension TrackerCategoryStore: NSFetchedResultsControllerDelegate {
     func controllerDidChangeContent(_ controller: NSFetchedResultsController<NSFetchRequestResult>) {
         print("DEBUG: FRC прислал уведомление об изменении")
@@ -88,7 +96,8 @@ extension TrackerCategoryStore: NSFetchedResultsControllerDelegate {
     }
 }
 
-// TrackerCategoryStore.swift
+// MARK: - Data Loading
+
 extension TrackerCategoryStore {
     func loadCategories() -> [TrackerCategory] {
         return categories.map { categoryEntity in

@@ -10,16 +10,19 @@ import CoreData
 
 final class TrackerStore: NSObject {
     
+    // MARK: - Properties
+    
     weak var delegate: TrackerStoreDelegate?
     
     private let context: NSManagedObjectContext
     private var fetchedResultsController: NSFetchedResultsController<TrackerCoreData>!
-    
     private let categoryStore: TrackerCategoryStore
     
     var trackers: [TrackerCoreData] {
         fetchedResultsController.fetchedObjects ?? []
     }
+    
+    // MARK: - Init
     
     init(context: NSManagedObjectContext, categoryStore: TrackerCategoryStore) {
         self.context = context
@@ -27,6 +30,8 @@ final class TrackerStore: NSObject {
         super.init()
         setupFetchedResultsController()
     }
+    
+    // MARK: - Private Methods
     
     private func setupFetchedResultsController() {
         let request = TrackerCoreData.fetchRequest()
@@ -50,26 +55,33 @@ final class TrackerStore: NSObject {
         }
     }
     
+    private func convertScheduleToString(_ schedule: [Int]) -> String {
+        return schedule.map(String.init).joined(separator: ",")
+    }
+    
+    // MARK: - Public Methods
+    
     func createTracker(
         title: String,
         emoji: String,
         color: UIColor,
         schedule: [Int],
         isHabit: Bool,
-        categoryTitle: String) throws {
-            let category = try categoryStore.fetchOrCreateCategory(title: categoryTitle)
-            
-            let tracker = TrackerCoreData(context: context)
-            tracker.id = UUID()
-            tracker.title = title
-            tracker.emoji = emoji
-            tracker.color = color
-            tracker.schedule = schedule.map(String.init).joined(separator: ",")
-            tracker.isHabit = isHabit
-            tracker.category = category
-            
-            try context.save()
-        }
+        categoryTitle: String
+    ) throws {
+        let category = try categoryStore.fetchOrCreateCategory(title: categoryTitle)
+        
+        let tracker = TrackerCoreData(context: context)
+        tracker.id = UUID()
+        tracker.title = title
+        tracker.emoji = emoji
+        tracker.color = color
+        tracker.schedule = convertScheduleToString(schedule)
+        tracker.isHabit = isHabit
+        tracker.category = category
+        
+        try context.save()
+    }
     
     func togglePin(tracker: TrackerCoreData) throws {
         tracker.isPinned.toggle()
@@ -100,7 +112,7 @@ final class TrackerStore: NSObject {
         tracker.title = title
         tracker.emoji = emoji
         tracker.color = color
-        tracker.schedule = schedule.map(String.init).joined(separator: ",")
+        tracker.schedule = convertScheduleToString(schedule)
         
         if let category = categoryStore.categories.first(where: { $0.title == categoryTitle }) {
             tracker.category = category
@@ -109,6 +121,8 @@ final class TrackerStore: NSObject {
         try context.save()
     }
 }
+
+// MARK: - NSFetchedResultsControllerDelegate
 
 extension TrackerStore: NSFetchedResultsControllerDelegate {
     func controllerDidChangeContent(_ controller: NSFetchedResultsController<NSFetchRequestResult>) {

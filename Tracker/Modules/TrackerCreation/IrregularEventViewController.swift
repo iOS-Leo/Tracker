@@ -7,31 +7,46 @@
 
 import UIKit
 
-final class IrregularEventViewController: BaseTrackerViewController  {
+final class IrregularEventViewController: BaseTrackerViewController {
     
     // MARK: - Properties
     weak var delegate: CreateTrackerDelegate?
     private let collectionController = TrackerCollectionController()
     
     override init(service: TrackerService) {
-            super.init(service: service)
-        }
-        
-        required init?(coder: NSCoder) {
-            fatalError("init(coder:) has not been implemented")
-        }
+        super.init(service: service)
+    }
+    
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
+    
     // MARK: - Lifecycle
     override func viewDidLoad() {
         super.viewDidLoad()
-        titleLabel.text = "Новое нерегулярное событие"
+        
+        if trackerToEdit != nil {
+            titleLabel.text = "Редактирование события"
+        } else {
+            titleLabel.text = "Новое нерегулярное событие"
+        }
+        
         setupTableView(dataSource: self, delegate: self)
         tableView.heightAnchor.constraint(equalToConstant: 75).isActive = true
         setupCollectionController(collectionController: collectionController)
         tableView.tableFooterView = UIView(frame: .zero)
+        
+        if let tracker = trackerToEdit {
+            nameTextField.text = tracker.title
+            selectedEmoji = tracker.emoji
+            selectedColor = tracker.color
+        }
+        
+        validateForm()
     }
     
     // MARK: - Actions
-    override func createButtonTapped() {
+    @objc override func createButtonTapped() {
         let name = nameTextField.text ?? ""
         guard !name.isEmpty else { return }
         guard let emoji = selectedEmoji else { return }
@@ -40,17 +55,31 @@ final class IrregularEventViewController: BaseTrackerViewController  {
         
         let allDays = [1, 2, 3, 4, 5, 6, 7]
         
-        delegate?.didCreateTracker(
-            name: name,
-            schedule: allDays,
-            emoji: emoji,
-            color: color,
-            category: categoryName
-        )
+        if let tracker = trackerToEdit {
+            delegate?.didUpdateTracker(
+                tracker: tracker,
+                name: name,
+                schedule: allDays,
+                emoji: emoji,
+                color: color,
+                category: categoryName
+            )
+        } else {
+            delegate?.didCreateTracker(
+                name: name,
+                schedule: allDays,
+                emoji: emoji,
+                color: color,
+                category: categoryName,
+                isHabit: false
+            )
+        }
+        
         view.window?.rootViewController?.dismiss(animated: true, completion: nil)
     }
 }
-// MARK: - UITableViewDataSource, UITableViewDelegate
+
+// MARK: - UITableViewDataSource
 extension IrregularEventViewController: UITableViewDataSource {
     func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
         1
