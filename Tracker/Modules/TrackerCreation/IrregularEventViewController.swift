@@ -12,6 +12,14 @@ final class IrregularEventViewController: BaseTrackerViewController  {
     // MARK: - Properties
     weak var delegate: CreateTrackerDelegate?
     private let collectionController = TrackerCollectionController()
+    
+    override init(service: TrackerService) {
+            super.init(service: service)
+        }
+        
+        required init?(coder: NSCoder) {
+            fatalError("init(coder:) has not been implemented")
+        }
     // MARK: - Lifecycle
     override func viewDidLoad() {
         super.viewDidLoad()

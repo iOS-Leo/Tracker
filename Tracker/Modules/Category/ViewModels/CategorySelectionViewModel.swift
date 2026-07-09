@@ -9,11 +9,11 @@ import Foundation
 
 final class CategorySelectionViewModel {
     
-    private(set) var selectedCategory: TrackerCategoryCoreData?
+    private(set) var selectedCategory: TrackerCategory?
     
     var onCategoryChanged: (() -> Void)?
     
-    func select(_ category: TrackerCategoryCoreData) {
+    func select(_ category: TrackerCategory) {
         selectedCategory = category
         onCategoryChanged?() 
     }

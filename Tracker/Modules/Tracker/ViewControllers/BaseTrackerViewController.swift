@@ -14,6 +14,17 @@ class BaseTrackerViewController: UIViewController {
     var selectedColor: UIColor?
     let categoryViewModel = CategorySelectionViewModel()
     
+    private let trackerService: TrackerService
+    
+    init(service: TrackerService) {
+        self.trackerService = service
+        super.init(nibName: nil, bundle: nil)
+    }
+    
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
+    
     let titleLabel: UILabel = {
         let label = UILabel()
         label.text = "Новая привычка"
@@ -208,7 +219,8 @@ class BaseTrackerViewController: UIViewController {
     }
     
     func showCategorySelection() {
-        let categoryVC = CategoryViewController()
+        let categoryVM = trackerService.makeCategoryViewModel()
+        let categoryVC = CategoryViewController(viewModel: categoryVM)
         categoryVC.modalPresentationStyle = .pageSheet
         
         categoryVC.onCategorySelected = { [weak self] category in
@@ -222,7 +234,7 @@ class BaseTrackerViewController: UIViewController {
         let indexPath = IndexPath(row: 0, section: 0)
         if let cell = tableView.cellForRow(at: indexPath) {
             cell.detailTextLabel?.text = categoryViewModel.categoryName
-            cell.detailTextLabel?.textColor = .gray 
+            cell.detailTextLabel?.textColor = .gray
         }
     }
     

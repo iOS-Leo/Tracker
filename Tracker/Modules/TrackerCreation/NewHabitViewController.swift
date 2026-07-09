@@ -15,6 +15,14 @@ final class NewHabitViewController: BaseTrackerViewController, ScheduleViewContr
     var trackerToEdit: Tracker?
     var completedDaysCount: Int = 0
     
+    override init(service: TrackerService) {
+        super.init(service: service)
+    }
+    
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
+    
     private let daysCountLabel: UILabel = {
         let label = UILabel()
         label.font = .systemFont(ofSize: 32, weight: .bold)
@@ -31,27 +39,27 @@ final class NewHabitViewController: BaseTrackerViewController, ScheduleViewContr
         setupCollectionController(collectionController: collectionController)
         
         view.addSubview(daysCountLabel)
-            NSLayoutConstraint.activate([
-                daysCountLabel.topAnchor.constraint(equalTo: titleLabel.bottomAnchor, constant: 16),
-                daysCountLabel.centerXAnchor.constraint(equalTo: view.centerXAnchor)
-            ])
+        NSLayoutConstraint.activate([
+            daysCountLabel.topAnchor.constraint(equalTo: titleLabel.bottomAnchor, constant: 16),
+            daysCountLabel.centerXAnchor.constraint(equalTo: view.centerXAnchor)
+        ])
+        
+        if let tracker = trackerToEdit {
+            titleLabel.text = "Редактирование привычки"
+            nameTextField.text = tracker.title
+            selectedEmoji = tracker.emoji
+            selectedColor = tracker.color
+            selectedDays = tracker.schedule
             
-            if let tracker = trackerToEdit {
-                titleLabel.text = "Редактирование привычки"
-                nameTextField.text = tracker.title
-                selectedEmoji = tracker.emoji
-                selectedColor = tracker.color
-                selectedDays = tracker.schedule
-                
-                daysCountLabel.text = "\(completedDaysCount) \(pluralizeDays(completedDaysCount))"
-                daysCountLabel.isHidden = false
-                
-                updateScheduleCell(selectedDays: selectedDays)
-                validateForm()
-            } else {
-                titleLabel.text = "Новая привычка"
-                daysCountLabel.isHidden = true
-            }
+            daysCountLabel.text = "\(completedDaysCount) \(pluralizeDays(completedDaysCount))"
+            daysCountLabel.isHidden = false
+            
+            updateScheduleCell(selectedDays: selectedDays)
+            validateForm()
+        } else {
+            titleLabel.text = "Новая привычка"
+            daysCountLabel.isHidden = true
+        }
         view.insertSubview(daysCountLabel, belowSubview: titleLabel)
     }
     
@@ -70,23 +78,23 @@ final class NewHabitViewController: BaseTrackerViewController, ScheduleViewContr
         let categoryName = categoryViewModel.categoryName
         
         if let tracker = trackerToEdit {
-               delegate?.didUpdateTracker(
-                   tracker: tracker,
-                   name: name,
-                   schedule: selectedDays,
-                   emoji: emoji,
-                   color: color,
-                   category: categoryName
-               )
-           } else {
-               delegate?.didCreateTracker(
-                   name: name,
-                   schedule: selectedDays,
-                   emoji: emoji,
-                   color: color,
-                   category: categoryName
-               )
-           }
+            delegate?.didUpdateTracker(
+                tracker: tracker,
+                name: name,
+                schedule: selectedDays,
+                emoji: emoji,
+                color: color,
+                category: categoryName
+            )
+        } else {
+            delegate?.didCreateTracker(
+                name: name,
+                schedule: selectedDays,
+                emoji: emoji,
+                color: color,
+                category: categoryName
+            )
+        }
         
         view.window?.rootViewController?.dismiss(animated: true, completion: nil)
     }

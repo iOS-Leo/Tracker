@@ -12,8 +12,9 @@ final class CategoryViewController: UIViewController {
     
     private let viewModel: CategoryViewModel
     private var tableViewHeightConstraint: NSLayoutConstraint?
-    private var categoryToEdit: TrackerCategoryCoreData?
-    var onCategoryEdited: ((TrackerCategoryCoreData, String) -> Void)?
+   // private var categoryToEdit: TrackerCategory?
+    //var onCategoryEdited: ((TrackerCategory, String) -> Void)?
+    //private let traвьckerService: TrackerService
     
     private let titleLabel: UILabel = {
         let label = UILabel()
@@ -67,17 +68,17 @@ final class CategoryViewController: UIViewController {
         return button
     }()
     
-    var onCategorySelected: ((TrackerCategoryCoreData) -> Void)?
+    var onCategorySelected: ((TrackerCategory) -> Void)?
     
-    init(viewModel: CategoryViewModel = CategoryViewModel(store: TrackerCategoryStore())) {
-        print("DEBUG: Создан новый CategoryViewController и новый Store")
-        self.viewModel = viewModel
-        super.init(nibName: nil, bundle: nil)
-    }
+    init(viewModel: CategoryViewModel) {
+            self.viewModel = viewModel
+            super.init(nibName: nil, bundle: nil)
+        }
     
     required init?(coder: NSCoder) {
-        fatalError()
+        fatalError("init(coder:) has not been implemented")
     }
+    
     
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -94,7 +95,7 @@ final class CategoryViewController: UIViewController {
     private func setupUI() {
         [titleLabel, tableView, emptyImageView, emptyLabel, addButton].forEach {view.addSubview($0)}
         tableViewHeightConstraint = tableView.heightAnchor.constraint(equalToConstant: 0)
-            tableViewHeightConstraint?.isActive = true
+        tableViewHeightConstraint?.isActive = true
         
         NSLayoutConstraint.activate([
             titleLabel.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor, constant: 27),
@@ -153,7 +154,7 @@ final class CategoryViewController: UIViewController {
         present(createVC, animated: true)
     }
     
-    private func editCategory(_ category: TrackerCategoryCoreData) {
+    private func editCategory(_ category: TrackerCategory) {
         let vc = CreateCategoryViewController(categoryToEdit: category)
         vc.onCategoryEdited = { [weak self] editedCategory, newName in
             self?.viewModel.editCategory(editedCategory, newTitle: newName)
@@ -161,7 +162,7 @@ final class CategoryViewController: UIViewController {
         present(vc, animated: true)
     }
     
-    private func showDeleteAlert(for category: TrackerCategoryCoreData) {
+    private func showDeleteAlert(for category: TrackerCategory) {
         let alert = UIAlertController(title: "Уверены, что хотите удалить категорию?",
                                       message: "Все привычки из этой категории удалятся",
                                       preferredStyle: .actionSheet)
@@ -199,6 +200,7 @@ extension CategoryViewController: UITableViewDataSource, UITableViewDelegate {
     func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
         tableView.deselectRow(at: indexPath, animated: true)
         let category = viewModel.categories[indexPath.row]
+        
         onCategorySelected?(category)
         dismiss(animated: true)
     }

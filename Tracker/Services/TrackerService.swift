@@ -113,6 +113,10 @@ final class TrackerService {
             categoryTitle: categoryTitle
         )
     }
+    
+    func makeCategoryViewModel() -> CategoryViewModel {
+        return CategoryViewModel(store: categoryStore)
+    }
 }
 
 extension TrackerService: TrackerStoreDelegate, TrackerRecordStoreDelegate {

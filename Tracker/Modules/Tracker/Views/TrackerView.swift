@@ -68,8 +68,10 @@ final class TrackerView: UIViewController {
     
     // MARK: - Data Models
     private let viewModel: TrackerViewModel
+    private let trackerService: TrackerService
     
     init(service: TrackerService) {
+        self.trackerService = service  // ✅ ДОБАВИТЬ ЭТУ СТРОКУ
         self.viewModel = TrackerViewModel(service: service)
         super.init(nibName: nil, bundle: nil)
     }
@@ -110,7 +112,7 @@ final class TrackerView: UIViewController {
     
     // MARK: - Actions
     @objc private func addTapped() {
-        let createTrackerVC = CreateTrackerViewController()
+        let createTrackerVC = CreateTrackerViewController(service: trackerService)
         createTrackerVC.delegate = self
         createTrackerVC.modalPresentationStyle = .pageSheet
         present(createTrackerVC, animated: true, completion: nil)
@@ -250,7 +252,7 @@ extension TrackerView: UICollectionViewDelegate {
     
     private func showEditTrackerScreen(at indexPath: IndexPath) {
         let tracker = viewModel.tracker(at: indexPath)
-        let editVC = NewHabitViewController()
+        let editVC = NewHabitViewController(service: trackerService)
         editVC.trackerToEdit = tracker  // ← Передаём трекер
         editVC.completedDaysCount = viewModel.completedDaysCount(for: tracker)
         editVC.delegate = self
