@@ -15,6 +15,8 @@ class BaseTrackerViewController: UIViewController {
     var selectedEmoji: String?
     var selectedColor: UIColor?
     
+    weak var delegate: CreateTrackerDelegate?
+    
     var trackerToEdit: Tracker?
     var completedDaysCount: Int = 0
     
@@ -241,13 +243,11 @@ class BaseTrackerViewController: UIViewController {
             titleLabel.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor, constant: 27),
             titleLabel.centerXAnchor.constraint(equalTo: view.centerXAnchor),
             
-            //inputStackView.topAnchor.constraint(equalTo: titleLabel.bottomAnchor, constant: 38),
             inputStackView.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 16),
             inputStackView.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -16),
             
             nameTextField.heightAnchor.constraint(equalToConstant: 75),
             
-            //tableView.topAnchor.constraint(equalTo: inputStackView.bottomAnchor, constant: 24),
             tableView.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 16),
             tableView.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -16),
             tableView.heightAnchor.constraint(equalToConstant: 150),

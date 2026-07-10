@@ -10,43 +10,41 @@ import Foundation
 final class CategoryViewModel: TrackerCategoryStoreDelegate {
     
     private let store: TrackerCategoryStore
+    private let service: TrackerService
     
     var onCategoriesChanged: (() -> Void)?
     
     var categories: [TrackerCategory] {
-            store.loadCategories()
-        }
+        return store.loadCategories()
+    }
     
-    init(store: TrackerCategoryStore) {
+    init(store: TrackerCategoryStore, service: TrackerService) {
         self.store = store
+        self.service = service
         self.store.delegate = self
     }
     
-    func categoryStoreDidUpdate() {
-        onCategoriesChanged?()
+    func deleteCategory(at index: Int) {
+        service.deleteCategory(at: index)
     }
     
     func createCategory(name: String) {
         _ = try? store.createCategory(title: name)
     }
     
-    func deleteCategory(_ category: TrackerCategory) {
-            if let coreDataCategory = store.categories.first(where: { $0.title == category.title }) {
-                do {
-                    try store.deleteCategory(coreDataCategory)
-                } catch {
-                    print("Ошибка при удалении категории: \(error)")
-                }
-            }
-        }
-    
     func editCategory(_ category: TrackerCategory, newTitle: String) {
-            if let coreDataCategory = store.categories.first(where: { $0.title == category.title }) {
-                do {
-                    try store.updateCategory(coreDataCategory, with: newTitle)
-                } catch {
-                    print("Ошибка при обновлении категории: \(error)")
-                }
+        if let coreDataCategory = store.categories.first(where: { $0.title == category.title }) {
+            do {
+                try store.updateCategory(coreDataCategory, with: newTitle)
+            } catch {
+                print("Ошибка при обновлении категории: \(error)")
             }
         }
+    }
+    
+    // MARK: - TrackerCategoryStoreDelegate
+    
+    func categoryStoreDidUpdate() {
+        onCategoriesChanged?()
+    }
 }

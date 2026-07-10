@@ -81,46 +81,22 @@ final class TrackerView: UIViewController {
     }
     
     // MARK: - Lifecycle
+    
     override func viewDidLoad() {
         super.viewDidLoad()
-        collectionView.dataSource = self
-        collectionView.delegate = self
         
-        collectionView.register(HeaderView.self, forSupplementaryViewOfKind: UICollectionView.elementKindSectionHeader, withReuseIdentifier: HeaderView.identifier)
-        collectionView.register(TrackerCell.self, forCellWithReuseIdentifier: "TrackerCell")
-        
-        viewModel.onStateChanged = { [weak self] state in
-            guard let self else { return }
-            
-            let isSearching = !(self.searchController.isActive &&
-                                !(self.searchController.searchBar.text?.isEmpty ?? true))
-            
-            switch state {
-            case .empty:
-                self.emptyStateView.isHidden = false
-                
-                if isSearching {
-                    self.emptyStateImageView.image = UIImage(resource: .stub)
-                    self.emptyStateLabel.text = "Что будем отслеживать?"
-                } else {
-                    self.emptyStateImageView.image = UIImage(resource: .errorStub)
-                    self.emptyStateLabel.text = "Ничего не найдено"
-                }
-                
-            case .content:
-                self.emptyStateView.isHidden = true
-            }
-            
-            self.collectionView.reloadData()
-        }
-        
+        setupCollectionView()
         setupNavigationBar()
         setupView()
         setupConstraints()
         
+        viewModel.onStateChanged = { [weak self] state in
+            self?.updateEmptyState(with: state)
+        }
+        
         viewModel.loadTrackers()
     }
-    
+
     // MARK: - Actions
     @objc private func addTapped() {
         let createTrackerVC = CreateTrackerViewController(service: trackerService)
@@ -183,21 +159,45 @@ final class TrackerView: UIViewController {
         let tracker = viewModel.tracker(at: indexPath)
         let completedDays = viewModel.completedDaysCount(for: tracker)
         
-        if tracker.isHabit {
-            let editVC = NewHabitViewController(service: trackerService)
-            editVC.trackerToEdit = tracker
-            editVC.completedDaysCount = completedDays
-            editVC.delegate = self
-            editVC.modalPresentationStyle = .pageSheet
-            present(editVC, animated: true)
-        } else {
-            let editVC = IrregularEventViewController(service: trackerService)
-            editVC.trackerToEdit = tracker
-            editVC.completedDaysCount = completedDays
-            editVC.delegate = self
-            editVC.modalPresentationStyle = .pageSheet
-            present(editVC, animated: true)
+        let editVC: BaseTrackerViewController = tracker.isHabit
+            ? NewHabitViewController(service: trackerService)
+            : IrregularEventViewController(service: trackerService)
+        
+        editVC.trackerToEdit = tracker
+        editVC.completedDaysCount = completedDays
+        editVC.delegate = self
+        editVC.modalPresentationStyle = .pageSheet
+        present(editVC, animated: true)
+    }
+    
+    private func updateEmptyState(with state: State) {
+        switch state {
+        case .empty:
+            emptyStateView.isHidden = false
+            
+            let isSearching = searchController.isActive &&
+                             !(searchController.searchBar.text?.isEmpty ?? true)
+            
+            if isSearching {
+                emptyStateImageView.image = UIImage(resource: .errorStub)
+                emptyStateLabel.text = "Ничего не найдено"
+            } else {
+                emptyStateImageView.image = UIImage(resource: .stub)
+                emptyStateLabel.text = "Что будем отслеживать?"
+            }
+            
+        case .content:
+            emptyStateView.isHidden = true
         }
+        
+        collectionView.reloadData()
+    }
+    
+    private func setupCollectionView() {
+        collectionView.dataSource = self
+        collectionView.delegate = self
+        collectionView.register(HeaderView.self, forSupplementaryViewOfKind: UICollectionView.elementKindSectionHeader, withReuseIdentifier: HeaderView.identifier)
+        collectionView.register(TrackerCell.self, forCellWithReuseIdentifier: "TrackerCell")
     }
 }
 

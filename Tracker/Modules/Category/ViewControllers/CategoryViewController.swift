@@ -141,13 +141,13 @@ final class CategoryViewController: UIViewController {
         present(vc, animated: true)
     }
     
-    private func showDeleteAlert(for category: TrackerCategory) {
+    private func showDeleteAlert(for category: TrackerCategory, at indexPath: IndexPath) {
         let alert = UIAlertController(title: "Уверены, что хотите удалить категорию?",
                                       message: "Все привычки из этой категории удалятся",
                                       preferredStyle: .actionSheet)
         
         alert.addAction(UIAlertAction(title: "Удалить", style: .destructive) { [weak self] _ in
-            self?.viewModel.deleteCategory(category)
+            self?.viewModel.deleteCategory(at: indexPath.row)
         })
         
         alert.addAction(UIAlertAction(title: "Отменить", style: .cancel))
@@ -175,7 +175,7 @@ extension CategoryViewController: UITableViewDataSource, UITableViewDelegate {
         
         if let selected = selectedCategory, category.title == selected.title {
             cell.accessoryType = .checkmark
-            cell.tintColor = .systemBlue // Синяя галочка
+            cell.tintColor = .systemBlue
         } else {
             cell.accessoryType = .none
         }
@@ -204,7 +204,7 @@ extension CategoryViewController: UITableViewDataSource, UITableViewDelegate {
             }
             
             let deleteAction = UIAction(title: "Удалить", attributes: .destructive) { [weak self] _ in
-                self?.showDeleteAlert(for: category)
+                self?.showDeleteAlert(for: category, at: indexPath)
             }
             
             return UIMenu(title: "", children: [editAction, deleteAction])

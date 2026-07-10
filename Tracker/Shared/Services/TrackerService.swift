@@ -41,11 +41,11 @@ final class TrackerService {
     // MARK: - Public Methods
     
     func loadTrackers() -> [TrackerCategory] {
-        categoryStore.loadCategories()
+        return categoryStore.loadCategories()
     }
     
     func loadCompletedTrackers() -> Set<TrackerRecord> {
-        recordStore.loadRecords()
+        return recordStore.loadRecords()
     }
     
     func toggleTracker(trackerID: UUID, date: Date) {
@@ -115,7 +115,33 @@ final class TrackerService {
     }
     
     func makeCategoryViewModel() -> CategoryViewModel {
-        return CategoryViewModel(store: categoryStore)
+        return CategoryViewModel(store: categoryStore, service: self)
+    }
+    
+    func deleteCategory(at index: Int) {
+        guard index >= 0 && index < categoryStore.categories.count else {
+            print("⚠️ Неверный индекс категории: \(index)")
+            return
+        }
+        
+        let categoryToDelete = categoryStore.categories[index]
+        
+        do {
+
+            if let trackersSet = categoryToDelete.trackers,
+               let trackers = trackersSet.allObjects as? [TrackerCoreData] {
+                
+                for tracker in trackers {
+                    try trackerStore.deleteTracker(tracker)
+                }
+            }
+            
+            try categoryStore.deleteCategory(categoryToDelete)
+            
+            print("Категория '\(categoryToDelete.title ?? "")' и её трекеры успешно удалены")
+        } catch {
+            print("Ошибка при удалении категории: \(error.localizedDescription)")
+        }
     }
 }
 
