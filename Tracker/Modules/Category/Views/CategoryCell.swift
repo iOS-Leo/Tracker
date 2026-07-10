@@ -43,6 +43,6 @@ final class CategoryCell: UITableViewCell {
     }
     
     func configure(with category: TrackerCategory ) {
-        titleLabel.text = category.title ?? "Без названия"
+        titleLabel.text = category.title
     }
 }

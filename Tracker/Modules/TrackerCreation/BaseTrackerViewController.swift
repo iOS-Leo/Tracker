@@ -222,7 +222,7 @@ class BaseTrackerViewController: UIViewController {
     }
     
     func updateDaysCountLabel() {
-        guard let tracker = trackerToEdit else { return }
+        guard trackerToEdit != nil else { return }
         daysCountLabel.text = "\(completedDaysCount) \(pluralizeDays(completedDaysCount))"
     }
     
@@ -268,13 +268,6 @@ class BaseTrackerViewController: UIViewController {
             buttonsStackView.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 20),
             buttonsStackView.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -20),
             buttonsStackView.heightAnchor.constraint(equalToConstant: 60)])
-    }
-    
-    private func findCategory(for tracker: Tracker) -> TrackerCategory? {
-        let categories = trackerService.loadTrackers()
-        return categories.first { category in
-            category.trackers.contains { $0.id == tracker.id }
-        }
     }
     
     private func pluralizeDays(_ days: Int) -> String {
