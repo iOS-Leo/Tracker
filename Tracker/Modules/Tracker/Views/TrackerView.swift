@@ -199,6 +199,17 @@ final class TrackerView: UIViewController {
         collectionView.register(HeaderView.self, forSupplementaryViewOfKind: UICollectionView.elementKindSectionHeader, withReuseIdentifier: HeaderView.identifier)
         collectionView.register(TrackerCell.self, forCellWithReuseIdentifier: "TrackerCell")
     }
+    
+    private func showDeleteTrackerAlert(at indexPath: IndexPath) {
+        let alertVC = DeleteConfirmationViewController(message: "Уверены, что хотите удалить трекер?")
+        alertVC.modalPresentationStyle = .overCurrentContext
+        
+        alertVC.onDelete = { [weak self] in
+            self?.viewModel.deleteTracker(at: indexPath)
+        }
+        
+        present(alertVC, animated: true)
+    }
 }
 
 // MARK: - UICollectionViewDataSource
@@ -275,7 +286,7 @@ extension TrackerView: UICollectionViewDelegate {
             }
             
             let deleteAction = UIAction(title: "Удалить", attributes: .destructive) { [weak self] _ in
-                self?.viewModel.deleteTracker(at: indexPath)
+                self?.showDeleteTrackerAlert(at: indexPath)
             }
             
             return UIMenu(title: "", children: [pinAction, editAction, deleteAction])

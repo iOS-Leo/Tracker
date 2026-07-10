@@ -15,7 +15,16 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         guard let windowScene = (scene as? UIWindowScene) else { return }
         
         window = UIWindow(windowScene: windowScene)
-        window?.rootViewController = OnboardingViewController()
+        let hasSeenOnboarding = UserDefaults.standard.bool(forKey: "hasSeenOnboarding")
+           
+           if hasSeenOnboarding {
+               // Онбординг уже был показан — показываем главный экран
+               window?.rootViewController = MainTabBarController()
+           } else {
+               // Онбординг не был показан — показываем его
+               window?.rootViewController = OnboardingViewController()
+           }
+        //window?.rootViewController = OnboardingViewController()
         window?.makeKeyAndVisible()
     }
 }

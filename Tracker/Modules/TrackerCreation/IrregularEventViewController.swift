@@ -39,11 +39,11 @@ final class IrregularEventViewController: BaseTrackerViewController {
     
     // MARK: - Actions
     override func getSchedule() -> [Int] {
-        return [1, 2, 3, 4, 5, 6, 7] // Все дни недели для событий
+        return [1, 2, 3, 4, 5, 6, 7] 
     }
     
     override func isHabit() -> Bool {
-        return false // Это СОБЫТИЕ, а не привычка
+        return false
     }
     
     // MARK: - Private Methods

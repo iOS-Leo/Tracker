@@ -93,6 +93,8 @@ final class OnboardingViewController: UIPageViewController {
     }
     
     private func finishOnboarding() {
+        UserDefaults.standard.set(true, forKey: "hasSeenOnboarding")
+        
         view.window?.rootViewController = MainTabBarController()
     }
     

@@ -142,17 +142,14 @@ final class CategoryViewController: UIViewController {
     }
     
     private func showDeleteAlert(for category: TrackerCategory, at indexPath: IndexPath) {
-        let alert = UIAlertController(title: "Уверены, что хотите удалить категорию?",
-                                      message: "Все привычки из этой категории удалятся",
-                                      preferredStyle: .actionSheet)
-        
-        alert.addAction(UIAlertAction(title: "Удалить", style: .destructive) { [weak self] _ in
-            self?.viewModel.deleteCategory(at: indexPath.row)
-        })
-        
-        alert.addAction(UIAlertAction(title: "Отменить", style: .cancel))
-        
-        present(alert, animated: true)
+        let alertVC = DeleteConfirmationViewController(message: "Эта категория точно не нужна?")
+            alertVC.modalPresentationStyle = .overCurrentContext 
+            
+            alertVC.onDelete = { [weak self] in
+                self?.viewModel.deleteCategory(at: indexPath.row)
+            }
+            
+            present(alertVC, animated: true)
     }
 }
 
