@@ -148,7 +148,43 @@ class BaseTrackerViewController: UIViewController {
     }
     
     @objc func createButtonTapped() {
+        let name = nameTextField.text ?? ""
+        guard !name.isEmpty else { return }
+        guard let emoji = selectedEmoji else { return }
+        guard let color = selectedColor else { return }
+        let categoryName = categoryViewModel.categoryName
         
+        if let tracker = trackerToEdit {
+            delegate?.didUpdateTracker(
+                tracker: tracker,
+                name: name,
+                schedule: getSchedule(),
+                emoji: emoji,
+                color: color,
+                category: categoryName
+            )
+        } else {
+            delegate?.didCreateTracker(
+                name: name,
+                schedule: getSchedule(),
+                emoji: emoji,
+                color: color,
+                category: categoryName,
+                isHabit: isHabit()
+            )
+        }
+        
+        view.window?.rootViewController?.dismiss(animated: true, completion: nil)
+    }
+    
+    // MARK: - Override Methods (переопределяются в наследниках)
+    
+    func getSchedule() -> [Int] {
+        return []
+    }
+    
+    func isHabit() -> Bool {
+        return false
     }
     
     func showCategorySelection() {
@@ -188,36 +224,6 @@ class BaseTrackerViewController: UIViewController {
     func updateDaysCountLabel() {
         guard let tracker = trackerToEdit else { return }
         daysCountLabel.text = "\(completedDaysCount) \(pluralizeDays(completedDaysCount))"
-    }
-    
-    func handleCreateButtonTap(schedule: [Int], delegate: CreateTrackerDelegate?) {
-        let name = nameTextField.text ?? ""
-        guard !name.isEmpty else { return }
-        guard let emoji = selectedEmoji else { return }
-        guard let color = selectedColor else { return }
-        let categoryName = categoryViewModel.categoryName
-        
-        if let tracker = trackerToEdit {
-            delegate?.didUpdateTracker(
-                tracker: tracker,
-                name: name,
-                schedule: schedule,
-                emoji: emoji,
-                color: color,
-                category: categoryName
-            )
-        } else {
-            delegate?.didCreateTracker(
-                name: name,
-                schedule: schedule,
-                emoji: emoji,
-                color: color,
-                category: categoryName,
-                isHabit: false,
-            )
-        }
-        
-        dismiss(animated: true)
     }
     
     // MARK: - Private Methods

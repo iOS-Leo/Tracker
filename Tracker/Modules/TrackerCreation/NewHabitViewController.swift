@@ -40,34 +40,12 @@ final class NewHabitViewController: BaseTrackerViewController, ScheduleViewContr
     }
     
     // MARK: - Actions
-    @objc override func createButtonTapped() {
-        let name = nameTextField.text ?? ""
-        guard !name.isEmpty else { return }
-        guard let emoji = selectedEmoji else { return }
-        guard let color = selectedColor else { return }
-        let categoryName = categoryViewModel.categoryName
-        
-        if let tracker = trackerToEdit {
-            delegate?.didUpdateTracker(
-                tracker: tracker,
-                name: name,
-                schedule: selectedDays,
-                emoji: emoji,
-                color: color,
-                category: categoryName
-            )
-        } else {
-            delegate?.didCreateTracker(
-                name: name,
-                schedule: selectedDays,
-                emoji: emoji,
-                color: color,
-                category: categoryName,
-                isHabit: true
-            )
-        }
-        
-        view.window?.rootViewController?.dismiss(animated: true, completion: nil)
+    override func getSchedule() -> [Int] {
+        return selectedDays
+    }
+    
+    override func isHabit() -> Bool {
+        return true
     }
     
     // MARK: - ScheduleViewControllerDelegate

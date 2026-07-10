@@ -38,36 +38,12 @@ final class IrregularEventViewController: BaseTrackerViewController {
     }
     
     // MARK: - Actions
-    @objc override func createButtonTapped() {
-        let name = nameTextField.text ?? ""
-        guard !name.isEmpty else { return }
-        guard let emoji = selectedEmoji else { return }
-        guard let color = selectedColor else { return }
-        let categoryName = categoryViewModel.categoryName
-        
-        let allDays = [1, 2, 3, 4, 5, 6, 7]
-        
-        if let tracker = trackerToEdit {
-            delegate?.didUpdateTracker(
-                tracker: tracker,
-                name: name,
-                schedule: allDays,
-                emoji: emoji,
-                color: color,
-                category: categoryName
-            )
-        } else {
-            delegate?.didCreateTracker(
-                name: name,
-                schedule: allDays,
-                emoji: emoji,
-                color: color,
-                category: categoryName,
-                isHabit: false
-            )
-        }
-        
-        view.window?.rootViewController?.dismiss(animated: true, completion: nil)
+    override func getSchedule() -> [Int] {
+        return [1, 2, 3, 4, 5, 6, 7] // Все дни недели для событий
+    }
+    
+    override func isHabit() -> Bool {
+        return false // Это СОБЫТИЕ, а не привычка
     }
     
     // MARK: - Private Methods
@@ -82,12 +58,12 @@ final class IrregularEventViewController: BaseTrackerViewController {
             updateDaysCountLabel()
         }
     }
-
+    
     private func setupConstraints() {
         let topAnchor: NSLayoutYAxisAnchor = (trackerToEdit != nil)
-            ? daysCountLabel.bottomAnchor
-            : titleLabel.bottomAnchor
-            
+        ? daysCountLabel.bottomAnchor
+        : titleLabel.bottomAnchor
+        
         NSLayoutConstraint.activate([
             daysCountLabel.topAnchor.constraint(equalTo: titleLabel.bottomAnchor, constant: 40),
             daysCountLabel.centerXAnchor.constraint(equalTo: view.centerXAnchor),
