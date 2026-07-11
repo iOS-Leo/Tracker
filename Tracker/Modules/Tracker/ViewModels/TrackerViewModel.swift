@@ -59,8 +59,8 @@ final class TrackerViewModel {
     }
     
     func updateVisibleCategories(date: Date, searchText: String) {
-        self.currentDate = date
-        self.currentSearchText = searchText
+        currentDate = date
+        currentSearchText = searchText
         
         let filteredCategories = filterCategories(by: date, searchText: searchText)
         
@@ -71,7 +71,8 @@ final class TrackerViewModel {
     }
     
     func numberOfSections() -> Int {
-        return hasPinnedTrackers ? 1 + visibleCategories.count : visibleCategories.count
+        hasPinnedTrackers ? 1 + visibleCategories.count : visibleCategories.count
+        
     }
     
     func numberOfItems(in section: Int) -> Int {

@@ -7,6 +7,7 @@
 
 import UIKit
 import CoreData
+import Logging
 
 final class TrackerStore: NSObject {
     
@@ -51,7 +52,7 @@ final class TrackerStore: NSObject {
         do {
             try fetchedResultsController.performFetch()
         } catch {
-            print("Ошибка загрузки трекеров: \(error.localizedDescription)")
+            AppLogger.logger.error("Ошибка загрузки трекеров из CoreData: \(error.localizedDescription)")
         }
     }
     

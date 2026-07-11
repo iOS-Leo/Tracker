@@ -40,7 +40,7 @@ enum UIFactory {
         button.titleLabel?.font = .systemFont(ofSize: fontSize, weight: .medium)
         button.translatesAutoresizingMaskIntoConstraints = false
         
-        if let action = action, let target = target {
+        if let action, let target {
             button.addTarget(target, action: action, for: .touchUpInside)
         }
         
@@ -72,7 +72,7 @@ enum UIFactory {
         textField.placeholder = placeholder
         textField.font = .systemFont(ofSize: fontSize)
         textField.textColor = .black
-        textField.backgroundColor = UIColor(named: "Background [day]")
+        textField.backgroundColor = UIColor(resource: .backgroundDay)
         textField.layer.cornerRadius = 16
         textField.layer.masksToBounds = true
         textField.translatesAutoresizingMaskIntoConstraints = false

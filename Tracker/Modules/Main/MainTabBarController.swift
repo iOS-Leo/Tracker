@@ -22,14 +22,14 @@ final class MainTabBarController: UITabBarController {
         let trackerVC = TrackerView(service: service)
         let trackerNavigationController = UINavigationController(rootViewController: trackerVC)
         trackerNavigationController.tabBarItem = UITabBarItem(
-            title: "Трекеры",
+            title: Constants.TabBar.trackers,
             image: UIImage(resource: .trackerIV),
             tag: 0
         )
         
         let statsVC = StatisticViewController()
         let statsNavigationController = UINavigationController(rootViewController: statsVC)
-        statsNavigationController.tabBarItem = UITabBarItem(title: "Статистика",
+        statsNavigationController.tabBarItem = UITabBarItem(title: Constants.TabBar.statistics,
                                                             image: UIImage(resource: .statsIV),
                                                             tag: 1)
         

@@ -7,6 +7,7 @@
 
 import UIKit
 import CoreData
+import Logging
 
 final class TrackerRecordStore: NSObject {
     
@@ -45,7 +46,7 @@ final class TrackerRecordStore: NSObject {
         do {
             try fetchedResultsController.performFetch()
         } catch {
-            print("Record FRC Error: \(error)")
+            AppLogger.logger.error("Ошибка загрузки трекеров из CoreData: \(error.localizedDescription)")
         }
     }
     

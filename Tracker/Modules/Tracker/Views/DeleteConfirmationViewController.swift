@@ -17,8 +17,9 @@ final class DeleteConfirmationViewController: UIViewController {
         super.init(nibName: nil, bundle: nil)
     }
     
+    @available(*, unavailable)
     required init?(coder: NSCoder) {
-        fatalError("init(coder:) has not been implemented")
+        nil
     }
     
     private let containerView: UIView = {
@@ -40,7 +41,7 @@ final class DeleteConfirmationViewController: UIViewController {
     
     private lazy var deleteButton: UIButton = {
         let button = UIButton(type: .system)
-        button.setTitle("Удалить", for: .normal)
+        button.setTitle(Constants.UI.Buttons.delete, for: .normal)
         button.setTitleColor(.red, for: .normal)
         button.titleLabel?.font = .systemFont(ofSize: 20, weight: .medium)
         button.backgroundColor = .white.withAlphaComponent(0.8)
@@ -50,7 +51,7 @@ final class DeleteConfirmationViewController: UIViewController {
     
     private lazy var cancelButton: UIButton = {
         let button = UIButton(type: .system)
-        button.setTitle("Отменить", for: .normal)
+        button.setTitle(Constants.UI.Buttons.cancel, for: .normal)
         button.setTitleColor(.systemBlue, for: .normal)
         button.titleLabel?.font = .systemFont(ofSize: 20, weight: .semibold)
         button.backgroundColor = .white

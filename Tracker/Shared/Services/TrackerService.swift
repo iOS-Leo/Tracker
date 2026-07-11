@@ -7,6 +7,7 @@
 
 import UIKit
 import CoreData
+import Logging
 
 final class TrackerService {
     
@@ -51,10 +52,15 @@ final class TrackerService {
     func toggleTracker(trackerID: UUID, date: Date) {
         let normalizedDate = Calendar.current.startOfDay(for: date)
         
-        if recordStore.hasRecord(for: trackerID, date: normalizedDate) {
-            try? recordStore.deleteRecord(for: trackerID, date: normalizedDate)
-        } else if let tracker = trackerStore.fetchTracker(by: trackerID) {
-            try? recordStore.createRecord(date: normalizedDate, for: tracker)
+        do {
+            if recordStore.hasRecord(for: trackerID, date: normalizedDate) {
+                try recordStore.deleteRecord(for: trackerID, date: normalizedDate)
+            } else if let tracker = trackerStore.fetchTracker(by: trackerID) {
+                _ = try recordStore.createRecord(date: normalizedDate, for: tracker)
+            }
+        } catch {
+            // Логируй ошибку, чтобы знать, если что-то пошло не так
+            AppLogger.logger.error("Ошибка при переключении записи: \(error.localizedDescription)")
         }
     }
     
@@ -64,7 +70,7 @@ final class TrackerService {
         do {
             try trackerStore.togglePin(tracker: trackerEntity)
         } catch {
-            print("Ошибка: \(error)")
+            AppLogger.logger.error("Ошибка закрепления трекера \(trackerID): \(error.localizedDescription)")
         }
     }
     
@@ -73,8 +79,9 @@ final class TrackerService {
         
         do {
             try trackerStore.deleteTracker(trackerEntity)
+            AppLogger.logger.info("Трекер \(trackerID) успешно удален")
         } catch {
-            print("Ошибка при удалении: \(error)")
+            AppLogger.logger.error("Ошибка при удалении трекера \(trackerID): \(error.localizedDescription)")
         }
     }
     
@@ -120,14 +127,14 @@ final class TrackerService {
     
     func deleteCategory(at index: Int) {
         guard index >= 0 && index < categoryStore.categories.count else {
-            print("⚠️ Неверный индекс категории: \(index)")
+            AppLogger.logger.warning("Попытка удаления категории по неверному индексу: \(index)")
             return
         }
         
         let categoryToDelete = categoryStore.categories[index]
         
         do {
-
+            
             if let trackersSet = categoryToDelete.trackers,
                let trackers = trackersSet.allObjects as? [TrackerCoreData] {
                 
@@ -138,9 +145,9 @@ final class TrackerService {
             
             try categoryStore.deleteCategory(categoryToDelete)
             
-            print("Категория '\(categoryToDelete.title ?? "")' и её трекеры успешно удалены")
+            AppLogger.logger.info("Категория '\(categoryToDelete.title ?? "Без названия")' удалена")
         } catch {
-            print("Ошибка при удалении категории: \(error.localizedDescription)")
+            AppLogger.logger.error("Ошибка при удалении категории: \(error.localizedDescription)")
         }
     }
 }

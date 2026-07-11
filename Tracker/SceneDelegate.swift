@@ -7,7 +7,7 @@
 
 import UIKit
 
-class SceneDelegate: UIResponder, UIWindowSceneDelegate {
+final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     
     var window: UIWindow?
     
@@ -18,13 +18,10 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         let hasSeenOnboarding = UserDefaults.standard.bool(forKey: "hasSeenOnboarding")
            
            if hasSeenOnboarding {
-               // Онбординг уже был показан — показываем главный экран
                window?.rootViewController = MainTabBarController()
            } else {
-               // Онбординг не был показан — показываем его
                window?.rootViewController = OnboardingViewController()
            }
-        //window?.rootViewController = OnboardingViewController()
         window?.makeKeyAndVisible()
     }
 }

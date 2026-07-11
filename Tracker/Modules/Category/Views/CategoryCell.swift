@@ -24,8 +24,9 @@ final class CategoryCell: UITableViewCell {
         setupUI()
     }
     
+    @available(*, unavailable)
     required init?(coder: NSCoder) {
-        fatalError("init(coder:) has not been implemented")
+        nil
     }
     
     private func setupUI() {
@@ -33,8 +34,8 @@ final class CategoryCell: UITableViewCell {
         
         selectionStyle = .none
         
-        backgroundColor = UIColor(named: "Background [day]")
-        selectionStyle = .none  //
+        backgroundColor = UIColor(resource: .backgroundDay)
+        selectionStyle = .none
         
         NSLayoutConstraint.activate([
             titleLabel.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: 16),

@@ -19,15 +19,16 @@ final class CreateCategoryViewController: UIViewController {
         super.init(nibName: nil, bundle: nil)
     }
     
+    @available(*, unavailable)
     required init?(coder: NSCoder) {
-        fatalError("init(coder:) has not been implemented")
+        nil
     }
     // MARK: - UI Elements
-    private let titleLabel = UIFactory.makeTitleLabel(text: "Новая категория")
+    private let titleLabel = UIFactory.makeTitleLabel(text: Constants.UI.Titles.newCategory)
     
-    private let nameTextField = UIFactory.makeTextField(placeholder: "Введите название категории")
+    private let nameTextField = UIFactory.makeTextField(placeholder: Constants.UI.Placeholders.categoryName)
     
-    private lazy var doneButton = UIFactory.makePrimaryButton(title: "Готово")
+    private lazy var doneButton = UIFactory.makePrimaryButton(title: Constants.UI.Buttons.done)
     
     // MARK: - Lifecycle
     override func viewDidLoad() {

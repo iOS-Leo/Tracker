@@ -20,21 +20,20 @@ class BaseTrackerViewController: UIViewController {
     var trackerToEdit: Tracker?
     var completedDaysCount: Int = 0
     
-    let categoryViewModel = CategorySelectionViewModel()
-    
+    let categoryViewModel: CategorySelectionViewModel
     private let trackerService: TrackerService
     
     // MARK: - UI Elements
     
-    let titleLabel = UIFactory.makeTitleLabel(text: "Новая привычка")
+    let titleLabel = UIFactory.makeTitleLabel(text: Constants.UI.Titles.newHabit)
     
-    let nameTextField = UIFactory.makeTextField(placeholder: "Введите название трекера")
+    let nameTextField = UIFactory.makeTextField(placeholder: Constants.UI.Placeholders.trackerName)
     
     let inputStackView = UIFactory.makeVerticalStackView(spacing: 8)
     
-    lazy var createButton = UIFactory.makePrimaryButton(title: "Создать")
+    lazy var createButton = UIFactory.makePrimaryButton(title: Constants.UI.Buttons.create)
     
-    lazy var cancelButton = UIFactory.makeSecondaryButton(title: "Отменить")
+    lazy var cancelButton = UIFactory.makeSecondaryButton(title: Constants.UI.Buttons.cancel)
     
     let buttonsStackView = UIFactory.makeHorizontalStackView(spacing: 8, distribution: .fillEqually)
     
@@ -50,7 +49,7 @@ class BaseTrackerViewController: UIViewController {
     
     let warningLabel: UILabel = {
         let label = UILabel()
-        label.text = "Ограничение 38 символов"
+        label.text = Constants.UI.Placeholders.habitLimit
         label.textColor = .red
         label.font = .systemFont(ofSize: 17, weight: .light)
         label.textAlignment = .center
@@ -78,14 +77,15 @@ class BaseTrackerViewController: UIViewController {
     }()
     
     // MARK: - Init
-    
-    init(service: TrackerService) {
+    init(service: TrackerService, categoryViewModel: CategorySelectionViewModel) {
         self.trackerService = service
+        self.categoryViewModel = categoryViewModel
         super.init(nibName: nil, bundle: nil)
     }
     
+    @available(*, unavailable)
     required init?(coder: NSCoder) {
-        fatalError("init(coder:) has not been implemented")
+        nil
     }
     
     // MARK: - Lifecycle
@@ -148,10 +148,11 @@ class BaseTrackerViewController: UIViewController {
     }
     
     @objc func createButtonTapped() {
-        let name = nameTextField.text ?? ""
-        guard !name.isEmpty else { return }
-        guard let emoji = selectedEmoji else { return }
-        guard let color = selectedColor else { return }
+        guard
+            let name = nameTextField.text, !name.isEmpty,
+            let emoji = selectedEmoji,
+            let color = selectedColor
+        else { return }
         let categoryName = categoryViewModel.categoryName
         
         if let tracker = trackerToEdit {

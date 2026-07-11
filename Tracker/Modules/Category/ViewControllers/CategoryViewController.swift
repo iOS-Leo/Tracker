@@ -16,7 +16,7 @@ final class CategoryViewController: UIViewController {
     
     var onCategorySelected: ((TrackerCategory) -> Void)?
     
-    private let titleLabel = UIFactory.makeTitleLabel(text: "Категория")
+    private let titleLabel = UIFactory.makeTitleLabel(text: Constants.UI.Titles.category)
     
     private let tableView: UITableView = {
         let table = UITableView()
@@ -25,14 +25,14 @@ final class CategoryViewController: UIViewController {
         table.separatorInset = UIEdgeInsets(top: 0, left: 16, bottom: 0, right: 16)
         table.layer.cornerRadius = 16
         table.clipsToBounds = true
-        table.backgroundColor = UIColor(named: "Background [day]")
+        table.backgroundColor = UIColor(resource: .backgroundDay)
         table.translatesAutoresizingMaskIntoConstraints = false
         return table
     }()
     
     private let emptyImageView: UIImageView = {
         let imageView = UIImageView()
-        imageView.image = UIImage(named: "stub")
+        imageView.image = UIImage(resource: .stub)
         imageView.contentMode = .scaleAspectFit
         imageView.translatesAutoresizingMaskIntoConstraints = false
         return imageView
@@ -40,7 +40,7 @@ final class CategoryViewController: UIViewController {
     
     private let emptyLabel: UILabel = {
         let label = UILabel()
-        label.text = "Привычки и события можно\nобъединить по смыслу"
+        label.text = Constants.UI.Titles.habitsAndEvents
         label.font = .systemFont(ofSize: 17)
         label.textColor = .gray
         label.textAlignment = .center
@@ -49,15 +49,16 @@ final class CategoryViewController: UIViewController {
         return label
     }()
     
-    private lazy var addButton = UIFactory.makePrimaryButton(title: "Добавить категорию")
+    private lazy var addButton = UIFactory.makePrimaryButton(title: Constants.UI.Buttons.addCategory)
     
     init(viewModel: CategoryViewModel) {
         self.viewModel = viewModel
         super.init(nibName: nil, bundle: nil)
     }
     
+    @available(*, unavailable)
     required init?(coder: NSCoder) {
-        fatalError("init(coder:) has not been implemented")
+        nil
     }
     
     override func viewDidLoad() {
@@ -142,8 +143,8 @@ final class CategoryViewController: UIViewController {
     }
     
     private func showDeleteAlert(for category: TrackerCategory, at indexPath: IndexPath) {
-        let alertVC = DeleteConfirmationViewController(message: "Эта категория точно не нужна?")
-            alertVC.modalPresentationStyle = .overCurrentContext 
+        let alertVC = DeleteConfirmationViewController(message: Constants.UI.Placeholders.confirmDelete)
+            alertVC.modalPresentationStyle = .overCurrentContext
             
             alertVC.onDelete = { [weak self] in
                 self?.viewModel.deleteCategory(at: indexPath.row)
@@ -196,11 +197,11 @@ extension CategoryViewController: UITableViewDataSource, UITableViewDelegate {
         let category = viewModel.categories[indexPath.row]
         
         return UIContextMenuConfiguration(identifier: nil, previewProvider: nil) { _ in
-            let editAction = UIAction(title: "Редактировать") { [weak self] _ in
+            let editAction = UIAction(title: Constants.UI.Buttons.edit) { [weak self] _ in
                 self?.editCategory(category)
             }
             
-            let deleteAction = UIAction(title: "Удалить", attributes: .destructive) { [weak self] _ in
+            let deleteAction = UIAction(title: Constants.UI.Buttons.delete, attributes: .destructive) { [weak self] _ in
                 self?.showDeleteAlert(for: category, at: indexPath)
             }
             

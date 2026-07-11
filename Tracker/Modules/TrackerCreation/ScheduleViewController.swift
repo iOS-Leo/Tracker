@@ -15,7 +15,7 @@ final class ScheduleViewController: UIViewController {
     private let days = ["Понедельник", "Вторник", "Среда", "Четверг", "Пятница", "Суббота", "Воскресенье"]
     
     // MARK: - UI Elements
-    private let titleLabel = UIFactory.makeTitleLabel(text: "Расписание")
+    private let titleLabel = UIFactory.makeTitleLabel(text: Constants.UI.Titles.schedule)
     
     private let tableView: UITableView = {
         let table = UITableView()
@@ -24,12 +24,12 @@ final class ScheduleViewController: UIViewController {
         table.separatorInset = UIEdgeInsets(top: 0, left: 16, bottom: 0, right: 16)
         table.layer.cornerRadius = 16
         table.clipsToBounds = true
-        table.backgroundColor = UIColor(named: "Background [day]")
+        table.backgroundColor = UIColor(resource: .backgroundDay)
         table.translatesAutoresizingMaskIntoConstraints = false
         return table
     }()
     
-    private lazy var doneButton = UIFactory.makePrimaryButton(title: "Готово")
+    private lazy var doneButton = UIFactory.makePrimaryButton(title: Constants.UI.Buttons.done)
     
     // MARK: - Lifecycle
     override func viewDidLoad() {
@@ -86,7 +86,7 @@ extension ScheduleViewController: UITableViewDataSource {
     func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
         let cell = tableView.dequeueReusableCell(withIdentifier: "dayCell", for: indexPath)
         cell.textLabel?.text = days[indexPath.row]
-        cell.backgroundColor = UIColor(named: "Background [day]")
+        cell.backgroundColor = UIColor(resource: .backgroundDay)
         cell.selectionStyle = .none
         
         let switcher = UISwitch()

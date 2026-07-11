@@ -7,6 +7,7 @@
 
 import UIKit
 import CoreData
+import Logging
 
 final class TrackerCategoryStore: NSObject {
     
@@ -30,7 +31,7 @@ final class TrackerCategoryStore: NSObject {
     
     deinit {
         fetchedResultsController.delegate = nil
-        print("DEBUG: Store удален из памяти")
+        AppLogger.logger.debug("Store категории удален из памяти")
     }
     
     // MARK: - Private Methods
@@ -50,7 +51,7 @@ final class TrackerCategoryStore: NSObject {
         do {
             try fetchedResultsController.performFetch()
         } catch {
-            print("Category FRC Error: \(error)")
+            AppLogger.logger.error("Ошибка загрузки категории из CoreData: \(error.localizedDescription)")
         }
     }
     
@@ -91,7 +92,7 @@ final class TrackerCategoryStore: NSObject {
 
 extension TrackerCategoryStore: NSFetchedResultsControllerDelegate {
     func controllerDidChangeContent(_ controller: NSFetchedResultsController<NSFetchRequestResult>) {
-        print("DEBUG: FRC прислал уведомление об изменении")
+        AppLogger.logger.debug("FRC прислал уведомление об изменении категорий")
         delegate?.categoryStoreDidUpdate()
     }
 }

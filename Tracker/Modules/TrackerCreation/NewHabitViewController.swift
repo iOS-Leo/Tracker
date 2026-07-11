@@ -12,12 +12,13 @@ final class NewHabitViewController: BaseTrackerViewController, ScheduleViewContr
     // MARK: - Properties
     private let collectionController = TrackerCollectionController()
     
-    override init(service: TrackerService) {
-        super.init(service: service)
+    init(service: TrackerService) {
+        super.init(service: service, categoryViewModel: CategorySelectionViewModel())
     }
     
+    @available(*, unavailable)
     required init?(coder: NSCoder) {
-        fatalError("init(coder:) has not been implemented")
+        nil
     }
     
     // MARK: - Lifecycle
@@ -59,7 +60,7 @@ final class NewHabitViewController: BaseTrackerViewController, ScheduleViewContr
     
     private func setupTitleAndData() {
         if let tracker = trackerToEdit {
-            titleLabel.text = "Редактирование привычки"
+            titleLabel.text = Constants.UI.Titles.editHabit
             nameTextField.text = tracker.title
             selectedEmoji = tracker.emoji
             selectedColor = tracker.color
@@ -68,7 +69,7 @@ final class NewHabitViewController: BaseTrackerViewController, ScheduleViewContr
             updateDaysCountLabel()
             updateScheduleCell(selectedDays: selectedDays)
         } else {
-            titleLabel.text = "Новая привычка"
+            titleLabel.text = Constants.UI.Titles.newHabit
         }
     }
     
@@ -94,7 +95,7 @@ final class NewHabitViewController: BaseTrackerViewController, ScheduleViewContr
         guard let cell = tableView.cellForRow(at: indexPath) else { return }
         
         if selectedDays.count == 7 {
-            cell.detailTextLabel?.text = "Каждый день"
+            cell.detailTextLabel?.text = Constants.UI.Labels.everyDay
         } else if !selectedDays.isEmpty {
             let sortedDays = selectedDays.sorted { d1, d2 in
                 let order = [2, 3, 4, 5, 6, 7, 1]
@@ -119,7 +120,7 @@ extension NewHabitViewController: UITableViewDataSource, UITableViewDelegate {
     
     func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
         let cell = UITableViewCell(style: .subtitle, reuseIdentifier: "cell")
-        cell.backgroundColor = UIColor(named: "Background [day]")
+        cell.backgroundColor = UIColor(resource: .backgroundDay)
         cell.accessoryType = .disclosureIndicator
         
         if indexPath.row == tableView.numberOfRows(inSection: indexPath.section) - 1 {
@@ -127,11 +128,11 @@ extension NewHabitViewController: UITableViewDataSource, UITableViewDelegate {
         }
         
         if indexPath.row == 0 {
-            cell.textLabel?.text = "Категория"
+            cell.textLabel?.text = Constants.UI.Titles.category
             cell.detailTextLabel?.text = categoryViewModel.categoryName
             cell.detailTextLabel?.textColor = .gray
         } else {
-            cell.textLabel?.text = "Расписание"
+            cell.textLabel?.text = Constants.UI.Titles.schedule
         }
         return cell
     }

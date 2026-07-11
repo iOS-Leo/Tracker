@@ -11,11 +11,11 @@ final class OnboardingViewController: UIPageViewController {
     
     private let onboardingPages = [
         OnboardingPage(
-            backgroundImage: UIImage(named: "Background_1"),
+            backgroundImage: UIImage(resource: .background1),
             title: "Отслеживайте только то, что хотите"
         ),
         OnboardingPage(
-            backgroundImage: UIImage(named: "Backgroung_2"),
+            backgroundImage: UIImage(resource: .background2),
             title: "Даже если это не литры воды и йога"
         )
     ]
@@ -50,8 +50,9 @@ final class OnboardingViewController: UIPageViewController {
         )
     }
     
+    @available(*, unavailable)
     required init?(coder: NSCoder) {
-        fatalError("init(coder:) has not been implemented")
+        nil
     }
     
     override func viewDidLoad() {
@@ -76,24 +77,11 @@ final class OnboardingViewController: UIPageViewController {
     }
     
     private func handleButtonTap(at index: Int) {
-        guard index < pages.count - 1 else {
             finishOnboarding()
-            return
         }
-        
-        let nextPage = pages[index + 1]
-        
-        setViewControllers(
-            [nextPage],
-            direction: .forward,
-            animated: true
-        )
-        
-        pageControl.currentPage = index + 1
-    }
     
     private func finishOnboarding() {
-        UserDefaults.standard.set(true, forKey: "hasSeenOnboarding")
+        UserDefaultsService.shared.hasSeenOnboarding = true
         
         view.window?.rootViewController = MainTabBarController()
     }

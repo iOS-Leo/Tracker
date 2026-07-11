@@ -52,7 +52,7 @@ final class TrackerCell: UICollectionViewCell {
     
     let checkButton : UIButton = {
         let button = UIButton(type: .system)
-        button.setImage(UIImage(systemName: "plus"), for: .normal)
+        button.setImage(UIImage(resource: .plus), for: .normal)
         button.tintColor = .white
         button.layer.cornerRadius = 16
         button.clipsToBounds = true
@@ -62,7 +62,7 @@ final class TrackerCell: UICollectionViewCell {
     
     private let pinImageView: UIImageView = {
         let imageView = UIImageView()
-        imageView.image = UIImage(named: "pin")
+        imageView.image = UIImage(resource: .pin)
         imageView.tintColor = .white
         imageView.contentMode = .scaleAspectFit
         imageView.translatesAutoresizingMaskIntoConstraints = false
@@ -148,7 +148,7 @@ final class TrackerCell: UICollectionViewCell {
         delegate?.didTapCheckButton(cell: self)
     }
     
-    // MARK: - Public Methods 
+    // MARK: - Public Methods
     func configure(with model: TrackerCellModel) {
         
         titleLabel.text = model.title
@@ -157,10 +157,10 @@ final class TrackerCell: UICollectionViewCell {
         
         cardView.backgroundColor = model.color
         checkButton.backgroundColor = model.color
-
-        let imageName = model.isCompleted ? "checkmark" : "plus"
+        
+        let imageName = model.isCompleted ? Constants.Icons.checkmark : Constants.Icons.plus
         checkButton.setImage(UIImage(systemName: imageName), for: .normal)
-
+        
         checkButton.alpha = model.isCompleted ? 0.6 : 1.0
         checkButton.isEnabled = model.isEnabled
         

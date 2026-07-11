@@ -6,6 +6,7 @@
 //
 
 import Foundation
+import Logging
 
 final class CategoryViewModel: TrackerCategoryStoreDelegate {
     
@@ -15,7 +16,7 @@ final class CategoryViewModel: TrackerCategoryStoreDelegate {
     var onCategoriesChanged: (() -> Void)?
     
     var categories: [TrackerCategory] {
-        return store.loadCategories()
+        store.loadCategories()
     }
     
     init(store: TrackerCategoryStore, service: TrackerService) {
@@ -37,7 +38,7 @@ final class CategoryViewModel: TrackerCategoryStoreDelegate {
             do {
                 try store.updateCategory(coreDataCategory, with: newTitle)
             } catch {
-                print("Ошибка при обновлении категории: \(error)")
+                AppLogger.logger.error("Ошибка при обновлении категории: \(error.localizedDescription)")
             }
         }
     }

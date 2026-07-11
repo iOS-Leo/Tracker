@@ -14,10 +14,10 @@ final class CreateTrackerViewController: UIViewController {
     private let trackerService: TrackerService
     
     // MARK: - UI Elements
-    private let titleLabel = UIFactory.makeTitleLabel(text: "Создание трекера")
+    private let titleLabel = UIFactory.makeTitleLabel(text: Constants.UI.Titles.createTracker)
     
-    private lazy var habitButton = UIFactory.makePrimaryButton(title: "Привычка")
-    private lazy var irregularEventButton = UIFactory.makePrimaryButton(title: "Нерегулярное событие")
+    private lazy var habitButton = UIFactory.makePrimaryButton(title: Constants.UI.Buttons.habit)
+    private lazy var irregularEventButton = UIFactory.makePrimaryButton(title: Constants.UI.Buttons.irregularEvent)
     
     private lazy var stackView: UIStackView = {
         let stack = UIStackView(arrangedSubviews: [habitButton, irregularEventButton])
@@ -32,9 +32,10 @@ final class CreateTrackerViewController: UIViewController {
         self.trackerService = service
         super.init(nibName: nil, bundle: nil)
     }
-
+    
+    @available(*, unavailable)
     required init?(coder: NSCoder) {
-        fatalError("init(coder:) has not been implemented")
+        nil
     }
     
     // MARK: - Lifecycle
@@ -46,7 +47,7 @@ final class CreateTrackerViewController: UIViewController {
     
     // MARK: - Actions
     @objc private func didTapHabit() {
-        let nextVC = NewHabitViewController(service: trackerService)
+        let nextVC = NewHabitViewController(service: trackerService, )
         nextVC.delegate = self.delegate
         nextVC.modalPresentationStyle = .pageSheet
         present(nextVC, animated: true)

@@ -12,12 +12,13 @@ final class IrregularEventViewController: BaseTrackerViewController {
     // MARK: - Properties
     private let collectionController = TrackerCollectionController()
     
-    override init(service: TrackerService) {
-        super.init(service: service)
+    init(service: TrackerService) {
+        super.init(service: service, categoryViewModel: CategorySelectionViewModel())
     }
     
+    @available(*, unavailable)
     required init?(coder: NSCoder) {
-        fatalError("init(coder:) has not been implemented")
+        nil
     }
     
     // MARK: - Lifecycle
@@ -49,7 +50,7 @@ final class IrregularEventViewController: BaseTrackerViewController {
     // MARK: - Private Methods
     
     private func setupTitleAndData() {
-        titleLabel.text = trackerToEdit != nil ? "Редактирование события" : "Новое нерегулярное событие"
+        titleLabel.text = trackerToEdit != nil ? Constants.UI.Titles.editEvent : Constants.UI.Titles.newEvent
         
         if let tracker = trackerToEdit {
             nameTextField.text = tracker.title
@@ -83,11 +84,11 @@ extension IrregularEventViewController: UITableViewDataSource {
     
     func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
         let cell = UITableViewCell(style: .subtitle, reuseIdentifier: "cell")
-        cell.textLabel?.text = "Категория"
+        cell.textLabel?.text = Constants.UI.Titles.category
         cell.detailTextLabel?.text = categoryViewModel.categoryName
         cell.detailTextLabel?.textColor = .gray
         cell.accessoryType = .disclosureIndicator
-        cell.backgroundColor = UIColor(named: "Background [day]")
+        cell.backgroundColor = UIColor(resource: .backgroundDay)
         cell.separatorInset = UIEdgeInsets(top: 0, left: 0, bottom: 0, right: .greatestFiniteMagnitude)
         return cell
     }

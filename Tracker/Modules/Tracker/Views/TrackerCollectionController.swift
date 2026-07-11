@@ -114,7 +114,7 @@ extension TrackerCollectionController: UICollectionViewDelegateFlowLayout {
             return UICollectionReusableView()
         }
         
-        let title = (indexPath.section == 0) ? "Emoji" : "Цвет"
+        let title = (indexPath.section == 0) ? Constants.UI.Titles.emoji : Constants.UI.Titles.color
         header.configure(with: title)
         
         return header

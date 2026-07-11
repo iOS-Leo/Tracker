@@ -24,7 +24,7 @@ final class TrackerView: UIViewController {
     
     private lazy var addButton: UIBarButtonItem = {
         let button = UIButton(type: .system)
-        button.setImage(UIImage(systemName: "plus"), for: .normal)
+        button.setImage(UIImage(resource: .plus), for: .normal)
         button.tintColor = .black
         button.addTarget(self, action: #selector(addTapped), for: .touchUpInside)
         return UIBarButtonItem(customView: button)
@@ -32,7 +32,7 @@ final class TrackerView: UIViewController {
     
     private lazy var searchController: UISearchController = {
         let searchController = UISearchController(searchResultsController: nil)
-        searchController.searchBar.placeholder = "Поиск"
+        searchController.searchBar.placeholder = Constants.UI.Placeholders.search
         searchController.obscuresBackgroundDuringPresentation = false
         return searchController
     }()
@@ -53,7 +53,7 @@ final class TrackerView: UIViewController {
     
     private lazy var emptyStateLabel: UILabel = {
         let label = UILabel()
-        label.text = "Что будем отслеживать?"
+        label.text = Constants.UI.Titles.whatToTrack
         label.font = UIFont.systemFont(ofSize: 12)
         label.textColor = .gray
         label.textAlignment = .center
@@ -76,8 +76,9 @@ final class TrackerView: UIViewController {
         super.init(nibName: nil, bundle: nil)
     }
     
+    @available(*, unavailable)
     required init?(coder: NSCoder) {
-        fatalError("init(coder:) has not been implemented")
+        nil
     }
     
     // MARK: - Lifecycle
@@ -96,7 +97,7 @@ final class TrackerView: UIViewController {
         
         viewModel.loadTrackers()
     }
-
+    
     // MARK: - Actions
     @objc private func addTapped() {
         let createTrackerVC = CreateTrackerViewController(service: trackerService)
@@ -119,7 +120,7 @@ final class TrackerView: UIViewController {
     }
     
     private func setupNavigationBar() {
-        title = "Трекеры"
+        title = Constants.UI.Titles.trackers
         
         navigationController?.navigationBar.prefersLargeTitles = true
         
@@ -160,8 +161,8 @@ final class TrackerView: UIViewController {
         let completedDays = viewModel.completedDaysCount(for: tracker)
         
         let editVC: BaseTrackerViewController = tracker.isHabit
-            ? NewHabitViewController(service: trackerService)
-            : IrregularEventViewController(service: trackerService)
+        ? NewHabitViewController(service: trackerService)
+        : IrregularEventViewController(service: trackerService)
         
         editVC.trackerToEdit = tracker
         editVC.completedDaysCount = completedDays
@@ -176,15 +177,10 @@ final class TrackerView: UIViewController {
             emptyStateView.isHidden = false
             
             let isSearching = searchController.isActive &&
-                             !(searchController.searchBar.text?.isEmpty ?? true)
+            !(searchController.searchBar.text?.isEmpty ?? true)
             
-            if isSearching {
-                emptyStateImageView.image = UIImage(resource: .errorStub)
-                emptyStateLabel.text = "Ничего не найдено"
-            } else {
-                emptyStateImageView.image = UIImage(resource: .stub)
-                emptyStateLabel.text = "Что будем отслеживать?"
-            }
+            emptyStateImageView.image = UIImage(resource: isSearching ? .errorStub : .stub)
+            emptyStateLabel.text = isSearching ? Constants.UI.Labels.nothingFound : Constants.UI.Labels.whatToTrack
             
         case .content:
             emptyStateView.isHidden = true
@@ -275,17 +271,17 @@ extension TrackerView: UICollectionViewDelegate {
         let tracker = viewModel.tracker(at: indexPath)
         
         return UIContextMenuConfiguration(identifier: nil, previewProvider: nil) { _ in
-            let pinTitle = tracker.isPinned ? "Открепить" : "Закрепить"
+            let pinTitle = tracker.isPinned ? Constants.UI.ContextMenu.unpin : Constants.UI.ContextMenu.pin
             
             let pinAction = UIAction(title: pinTitle) { [weak self] _ in
                 self?.viewModel.togglePin(at: indexPath)
             }
             
-            let editAction = UIAction(title: "Редактировать") { [weak self] _ in
+            let editAction = UIAction(title: Constants.UI.ContextMenu.edit) { [weak self] _ in
                 self?.showEditTrackerScreen(at: indexPath)
             }
             
-            let deleteAction = UIAction(title: "Удалить", attributes: .destructive) { [weak self] _ in
+            let deleteAction = UIAction(title: Constants.UI.ContextMenu.delete, attributes: .destructive) { [weak self] _ in
                 self?.showDeleteTrackerAlert(at: indexPath)
             }
             

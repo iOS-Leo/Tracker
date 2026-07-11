@@ -29,7 +29,10 @@ final class SelectionCell: UICollectionViewCell {
         contentView.addSubview(colorView)
     }
     
-    required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
+    @available(*, unavailable)
+    required init?(coder: NSCoder) {
+        nil
+    }
     
     override func layoutSubviews() {
         super.layoutSubviews()
@@ -42,7 +45,7 @@ final class SelectionCell: UICollectionViewCell {
         emojiLabel.isHidden = false
         colorView.isHidden = true
         
-        backgroundColor = isSelected ? UIColor(named: "Light Gray Cell") : .clear
+        backgroundColor = isSelected ? UIColor(resource: .lightGrayCell) : .clear
         layer.cornerRadius = 16
     }
     
