@@ -59,7 +59,6 @@ final class TrackerService {
                 _ = try recordStore.createRecord(date: normalizedDate, for: tracker)
             }
         } catch {
-            // Логируй ошибку, чтобы знать, если что-то пошло не так
             AppLogger.logger.error("Ошибка при переключении записи: \(error.localizedDescription)")
         }
     }

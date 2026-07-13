@@ -224,7 +224,10 @@ class BaseTrackerViewController: UIViewController {
     
     func updateDaysCountLabel() {
         guard trackerToEdit != nil else { return }
-        daysCountLabel.text = "\(completedDaysCount) \(pluralizeDays(completedDaysCount))"
+        daysCountLabel.text = String.localizedStringWithFormat(
+                NSLocalizedString("StringKey", comment: "Pluralization for days count"),
+                completedDaysCount
+            )
     }
     
     // MARK: - Private Methods
@@ -271,15 +274,15 @@ class BaseTrackerViewController: UIViewController {
             buttonsStackView.heightAnchor.constraint(equalToConstant: 60)])
     }
     
-    private func pluralizeDays(_ days: Int) -> String {
-        if days % 10 == 1 && days % 100 != 11 {
-            return "день"
-        } else if (2...4).contains(days % 10) && !(12...14).contains(days % 100) {
-            return "дня"
-        } else {
-            return "дней"
-        }
-    }
+//    private func pluralizeDays(_ days: Int) -> String {
+//        if days % 10 == 1 && days % 100 != 11 {
+//            return "день"
+//        } else if (2...4).contains(days % 10) && !(12...14).contains(days % 100) {
+//            return "дня"
+//        } else {
+//            return "дней"
+//        }
+//    }
 }
 
 // MARK: - UITextFieldDelegate

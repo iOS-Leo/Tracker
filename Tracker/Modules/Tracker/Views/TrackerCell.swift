@@ -153,7 +153,9 @@ final class TrackerCell: UICollectionViewCell {
         
         titleLabel.text = model.title
         emojiLabel.text = model.emoji
-        daysLabel.text = "\(model.completedDays) дней"
+        daysLabel.text = String.localizedStringWithFormat(
+            NSLocalizedString("StringKey", comment: "Pluralization for days"),
+            model.completedDays)
         
         cardView.backgroundColor = model.color
         checkButton.backgroundColor = model.color

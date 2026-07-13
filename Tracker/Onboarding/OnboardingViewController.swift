@@ -12,11 +12,11 @@ final class OnboardingViewController: UIPageViewController {
     private let onboardingPages = [
         OnboardingPage(
             backgroundImage: UIImage(resource: .background1),
-            title: "Отслеживайте только то, что хотите"
+            title: Constants.UI.Onboarding.page1Title
         ),
         OnboardingPage(
             backgroundImage: UIImage(resource: .background2),
-            title: "Даже если это не литры воды и йога"
+            title: Constants.UI.Onboarding.page2Title
         )
     ]
     

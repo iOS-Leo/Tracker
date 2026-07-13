@@ -1,0 +1,59 @@
+/* 
+  Localizable.strings
+  Tracker
+
+  Created by Leo Gabuev on 13.07.2026.
+  
+/* Titles */
+"title_trackers" = "Трекеры";
+"title_category" = "Категория";
+"title_new_category" = "Новая категория";
+"title_create_tracker" = "Создание трекера";
+"title_new_habit" = "Новая привычка";
+"title_edit_habit" = "Редактирование привычки";
+"title_edit_event" = "Редактирование события";
+"title_new_event" = "Новое нерегулярное событие";
+"text_habits_and_events" = "Привычки и события можно\nобъединить по смыслу";
+"text_what_to_track" = "Что будем отслеживать?";
+"label_emoji" = "Emoji";
+"label_color" = "Цвет";
+"label_schedule" = "Расписание";
+
+/* Context Menu */
+"action_pin" = "Закрепить";
+"action_unpin" = "Открепить";
+"action_edit" = "Редактировать";
+"action_delete" = "Удалить";
+
+/* Buttons */
+"button_add_category" = "Добавить категорию";
+"button_done" = "Готово";
+"button_habit" = "Привычка";
+"button_irregular_event" = "Нерегулярное событие";
+"button_create" = "Создать";
+"button_cancel" = "Отменить";
+"button_delete" = "Удалить";
+"button_edit" = "Редактировать";
+
+/* Placeholders & Warnings */
+"placeholder_category_name" = "Введите название категории";
+"placeholder_tracker_name" = "Введите название трекера";
+"placeholder_search" = "Поиск";
+"warning_habit_limit" = "Ограничение 38 символов";
+"alert_confirm_delete_category" = "Эта категория точно не нужна?";
+
+/* Labels */
+"label_nothing_found" = "Ничего не найдено";
+"label_every_day" = "Каждый день";
+
+/* Alerts */
+"alert_delete_tracker_confirm" = "Уверены, что хотите удалить трекер?";
+
+/* Tab Bar */
+"tab_trackers" = "Трекеры";
+"tab_statistics" = "Статистика";
+
+/* Onboarding */
+"onboarding_button_title" = "Вот это технологии!";
+"onboarding_page1_title" = "Отслеживайте только то, что хотите";
+"onboarding_page2_title" = "Даже если это не литры воды и йога";
