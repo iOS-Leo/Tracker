@@ -6,6 +6,10 @@
 	objectVersion = 77;
 	objects = {
 
+/* Begin PBXBuildFile section */
+		8276C7F830028834005D8061 /* Logging in Frameworks */ = {isa = PBXBuildFile; productRef = 8276C7F730028834005D8061 /* Logging */; };
+/* End PBXBuildFile section */
+
 /* Begin PBXFileReference section */
 		82EE99342FC720F600068EBE /* Tracker.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Tracker.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
@@ -36,6 +40,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				8276C7F830028834005D8061 /* Logging in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -78,6 +83,7 @@
 			);
 			name = Tracker;
 			packageProductDependencies = (
+				8276C7F730028834005D8061 /* Logging */,
 			);
 			productName = Tracker;
 			productReference = 82EE99342FC720F600068EBE /* Tracker.app */;
@@ -107,6 +113,9 @@
 			);
 			mainGroup = 82EE992B2FC720F600068EBE;
 			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				8276C7F630028834005D8061 /* XCRemoteSwiftPackageReference "swift-log" */,
+			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 82EE99352FC720F600068EBE /* Products */;
 			projectDirPath = "";
@@ -350,6 +359,25 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		8276C7F630028834005D8061 /* XCRemoteSwiftPackageReference "swift-log" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/apple/swift-log";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 1.14.0;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		8276C7F730028834005D8061 /* Logging */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 8276C7F630028834005D8061 /* XCRemoteSwiftPackageReference "swift-log" */;
+			productName = Logging;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = 82EE992C2FC720F600068EBE /* Project object */;
 }
