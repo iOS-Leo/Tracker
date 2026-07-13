@@ -69,6 +69,18 @@ final class TrackerView: UIViewController {
         return cv
     }()
     
+    private lazy var filterButton: UIButton = {
+        let button = UIButton(type: .system)
+        button.setTitle("Фильтры", for: .normal)
+        button.backgroundColor = .systemBlue
+        button.setTitleColor(.white, for: .normal)
+        button.layer.cornerRadius = 22
+        button.titleLabel?.font = .systemFont(ofSize: 16, weight: .medium)
+        button.translatesAutoresizingMaskIntoConstraints = false
+        button.addTarget(self, action: #selector(filterTapped), for: .touchUpInside)
+        return button
+    }()
+    
     // MARK: - Init
     init(service: TrackerService) {
         self.trackerService = service
@@ -90,11 +102,18 @@ final class TrackerView: UIViewController {
         setupNavigationBar()
         setupView()
         setupConstraints()
-        
+   
         viewModel.onStateChanged = { [weak self] state in
+            switch state {
+            case .noData(let date), .noResults(let date):
+                self?.datePicker.date = date
+                
+            case .content(_, let date):
+                self?.datePicker.date = date
+            }
+            
             self?.updateEmptyState(with: state)
         }
-        
         viewModel.loadTrackers()
     }
     
@@ -110,6 +129,16 @@ final class TrackerView: UIViewController {
         viewModel.updateVisibleCategories(date: datePicker.date, searchText: searchController.searchBar.text ?? "")
     }
     
+    @objc private func filterTapped() {
+        let currentFilter = viewModel.getCurrentFilter()
+        
+        let filterVC = FilterViewController(currentFilter: currentFilter)
+        filterVC.delegate = self
+        filterVC.modalPresentationStyle = .pageSheet // Или .formSheet для iPad
+        
+        present(filterVC, animated: true)
+    }
+    
     // MARK: - Setup Methods
     private func setupView() {
         view.addSubview(collectionView)
@@ -117,6 +146,8 @@ final class TrackerView: UIViewController {
         
         emptyStateView.addSubview(emptyStateImageView)
         emptyStateView.addSubview(emptyStateLabel)
+        
+        view.addSubview(filterButton)
     }
     
     private func setupNavigationBar() {
@@ -152,7 +183,13 @@ final class TrackerView: UIViewController {
             collectionView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
             collectionView.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor),
             
-            datePicker.widthAnchor.constraint(equalToConstant: 110)
+            datePicker.widthAnchor.constraint(equalToConstant: 110),
+            
+            filterButton.centerXAnchor.constraint(equalTo: view.centerXAnchor),
+            filterButton.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor, constant: -20),
+            filterButton.widthAnchor.constraint(equalToConstant: 140),
+            filterButton.heightAnchor.constraint(equalToConstant: 44),
+            
         ])
     }
     
@@ -173,17 +210,23 @@ final class TrackerView: UIViewController {
     
     private func updateEmptyState(with state: State) {
         switch state {
-        case .empty:
+        case .noData:
             emptyStateView.isHidden = false
+            filterButton.isHidden = true
             
-            let isSearching = searchController.isActive &&
-            !(searchController.searchBar.text?.isEmpty ?? true)
+            emptyStateImageView.image = UIImage(resource: .stub)
+            emptyStateLabel.text = Constants.UI.Labels.whatToTrack
             
-            emptyStateImageView.image = UIImage(resource: isSearching ? .errorStub : .stub)
-            emptyStateLabel.text = isSearching ? Constants.UI.Labels.nothingFound : Constants.UI.Labels.whatToTrack
+        case .noResults:
+            emptyStateView.isHidden = false
+            filterButton.isHidden = false
+            
+            emptyStateImageView.image = UIImage(resource: .errorStub)
+            emptyStateLabel.text = Constants.UI.Labels.nothingFound
             
         case .content:
             emptyStateView.isHidden = true
+            filterButton.isHidden = false
         }
         
         collectionView.reloadData()
@@ -194,6 +237,8 @@ final class TrackerView: UIViewController {
         collectionView.delegate = self
         collectionView.register(HeaderView.self, forSupplementaryViewOfKind: UICollectionView.elementKindSectionHeader, withReuseIdentifier: HeaderView.identifier)
         collectionView.register(TrackerCell.self, forCellWithReuseIdentifier: "TrackerCell")
+        collectionView.contentInset = UIEdgeInsets(top: 0, left: 0, bottom: 80, right: 0)
+        collectionView.scrollIndicatorInsets = collectionView.contentInset
     }
     
     private func showDeleteTrackerAlert(at indexPath: IndexPath) {
@@ -205,6 +250,11 @@ final class TrackerView: UIViewController {
         }
         
         present(alertVC, animated: true)
+    }
+    
+    private func updateFilterButtonAppearance() {
+        let isActive = viewModel.isFilterActive() 
+        filterButton.setTitleColor(isActive ? .red : .white, for: .normal)
     }
 }
 
@@ -329,3 +379,12 @@ extension TrackerView: UISearchResultsUpdating {
         viewModel.updateVisibleCategories(date: datePicker.date, searchText: searchController.searchBar.text ?? "")
     }
 }
+
+extension TrackerView: FilterViewControllerDelegate {
+    func didSelectFilter(_ filter: TrackerFilterType) {
+        viewModel.applyFilter(filter)
+        updateFilterButtonAppearance()
+    }
+}
+
+
