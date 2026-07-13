@@ -57,3 +57,12 @@
 "onboarding_button_title" = "Вот это технологии!";
 "onboarding_page1_title" = "Отслеживайте только то, что хотите";
 "onboarding_page2_title" = "Даже если это не литры воды и йога";
+
+/* Days */
+"monday" = "Понедельник";
+"tuesday" = "Вторник";
+"wednesday" = "Среда";
+"thursday" = "Четверг";
+"friday" = "Пятница";
+"saturday" = "Суббота";
+"sunday" = "Воскресенье";

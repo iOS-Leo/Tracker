@@ -57,3 +57,12 @@
 "onboarding_button_title" = "That's technology!";
 "onboarding_page1_title" = "Track only what you want";
 "onboarding_page2_title" = "Even if it's not water intake or yoga";
+
+/* Days */
+"monday" = "Monday";
+"tuesday" = "Tuesday";
+"wednesday" = "Wednesday";
+"thursday" = "Thursday";
+"friday" = "Friday";
+"saturday" = "Saturday";
+"sunday" = "Sunday";

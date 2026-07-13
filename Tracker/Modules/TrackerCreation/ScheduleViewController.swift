@@ -9,12 +9,30 @@ import UIKit
 
 final class ScheduleViewController: UIViewController {
     
+    // MARK: - Types
+    
+    private struct DayItem {
+        let name: String
+        let iosWeekday: Int
+    }
+    
     // MARK: - Properties
+    
     weak var delegate: ScheduleViewControllerDelegate?
     private var selectedDays: [Int: Bool] = [:]
-    private let days = ["Понедельник", "Вторник", "Среда", "Четверг", "Пятница", "Суббота", "Воскресенье"]
+    
+    private lazy var days: [DayItem] = [
+        DayItem(name: Constants.UI.Days.monday, iosWeekday: 2),
+        DayItem(name: Constants.UI.Days.tuesday, iosWeekday: 3),
+        DayItem(name: Constants.UI.Days.wednesday, iosWeekday: 4),
+        DayItem(name: Constants.UI.Days.thursday, iosWeekday: 5),
+        DayItem(name: Constants.UI.Days.friday, iosWeekday: 6),
+        DayItem(name: Constants.UI.Days.saturday, iosWeekday: 7),
+        DayItem(name: Constants.UI.Days.sunday, iosWeekday: 1)
+    ]
     
     // MARK: - UI Elements
+    
     private let titleLabel = UIFactory.makeTitleLabel(text: Constants.UI.Titles.schedule)
     
     private let tableView: UITableView = {
@@ -32,6 +50,7 @@ final class ScheduleViewController: UIViewController {
     private lazy var doneButton = UIFactory.makePrimaryButton(title: Constants.UI.Buttons.done)
     
     // MARK: - Lifecycle
+    
     override func viewDidLoad() {
         super.viewDidLoad()
         setupUI()
@@ -39,6 +58,7 @@ final class ScheduleViewController: UIViewController {
     }
     
     // MARK: - Private Methods
+    
     private func setupTableView() {
         tableView.dataSource = self
         tableView.delegate = self
@@ -68,16 +88,18 @@ final class ScheduleViewController: UIViewController {
     }
     
     @objc private func doneButtonTapped() {
-        let activeDays = selectedDays.filter { $0.value }.map { element in
-            element.key == 6 ? 1 : element.key + 2
-        }
+        let activeDays = selectedDays
+            .filter { $0.value }
+            .map { days[$0.key].iosWeekday }
+            .sorted()
         
-        delegate?.didUpdateSchedule(selectedDays: activeDays.sorted())
+        delegate?.didUpdateSchedule(selectedDays: activeDays)
         dismiss(animated: true)
     }
 }
 
 // MARK: - UITableViewDataSource
+
 extension ScheduleViewController: UITableViewDataSource {
     func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
         return days.count
@@ -85,7 +107,9 @@ extension ScheduleViewController: UITableViewDataSource {
     
     func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
         let cell = tableView.dequeueReusableCell(withIdentifier: "dayCell", for: indexPath)
-        cell.textLabel?.text = days[indexPath.row]
+        
+        cell.textLabel?.text = days[indexPath.row].name
+        
         cell.backgroundColor = UIColor(resource: .backgroundDay)
         cell.selectionStyle = .none
         
@@ -105,6 +129,7 @@ extension ScheduleViewController: UITableViewDataSource {
 }
 
 // MARK: - UITableViewDelegate
+
 extension ScheduleViewController: UITableViewDelegate {
     func tableView(_ tableView: UITableView, heightForRowAt indexPath: IndexPath) -> CGFloat {
         return 75
