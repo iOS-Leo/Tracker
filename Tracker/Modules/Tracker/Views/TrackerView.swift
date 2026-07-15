@@ -11,7 +11,7 @@ final class TrackerView: UIViewController {
     
     // MARK: - Properties
     private let viewModel: TrackerViewModel
-    private let trackerService: TrackerService
+    private let trackerService: TrackerServiceProtocol
     
     // MARK: - UI Elements
     private lazy var datePicker: UIDatePicker = {
@@ -25,7 +25,7 @@ final class TrackerView: UIViewController {
     private lazy var addButton: UIBarButtonItem = {
         let button = UIButton(type: .system)
         button.setImage(UIImage(resource: .plus), for: .normal)
-        button.tintColor = .black
+        button.tintColor = AppColors.primaryText
         button.addTarget(self, action: #selector(addTapped), for: .touchUpInside)
         return UIBarButtonItem(customView: button)
     }()
@@ -64,7 +64,7 @@ final class TrackerView: UIViewController {
     private lazy var collectionView: UICollectionView = {
         let layout = UICollectionViewFlowLayout()
         let cv = UICollectionView(frame: .zero, collectionViewLayout: layout)
-        cv.backgroundColor = .white
+        cv.backgroundColor = AppColors.primaryBackground
         cv.translatesAutoresizingMaskIntoConstraints = false
         return cv
     }()
@@ -82,7 +82,7 @@ final class TrackerView: UIViewController {
     }()
     
     // MARK: - Init
-    init(service: TrackerService) {
+    init(service: TrackerServiceProtocol) {
         self.trackerService = service
         self.viewModel = TrackerViewModel(service: service)
         super.init(nibName: nil, bundle: nil)
@@ -134,7 +134,7 @@ final class TrackerView: UIViewController {
         
         let filterVC = FilterViewController(currentFilter: currentFilter)
         filterVC.delegate = self
-        filterVC.modalPresentationStyle = .pageSheet // Или .formSheet для iPad
+        filterVC.modalPresentationStyle = .pageSheet
         
         present(filterVC, animated: true)
     }

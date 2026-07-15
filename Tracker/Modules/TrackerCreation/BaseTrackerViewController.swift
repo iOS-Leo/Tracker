@@ -21,7 +21,7 @@ class BaseTrackerViewController: UIViewController {
     var completedDaysCount: Int = 0
     
     let categoryViewModel: CategorySelectionViewModel
-    private let trackerService: TrackerService
+    private let trackerService: TrackerServiceProtocol
     
     // MARK: - UI Elements
     
@@ -63,7 +63,7 @@ class BaseTrackerViewController: UIViewController {
         layout.minimumInteritemSpacing = 5
         layout.minimumLineSpacing = 5
         let collectionView = UICollectionView(frame: .zero, collectionViewLayout: layout)
-        collectionView.backgroundColor = .white
+        collectionView.backgroundColor = AppColors.primaryBackground
         collectionView.translatesAutoresizingMaskIntoConstraints = false
         return collectionView
     }()
@@ -77,7 +77,7 @@ class BaseTrackerViewController: UIViewController {
     }()
     
     // MARK: - Init
-    init(service: TrackerService, categoryViewModel: CategorySelectionViewModel) {
+    init(service: TrackerServiceProtocol, categoryViewModel: CategorySelectionViewModel) {
         self.trackerService = service
         self.categoryViewModel = categoryViewModel
         super.init(nibName: nil, bundle: nil)
@@ -92,7 +92,7 @@ class BaseTrackerViewController: UIViewController {
     
     override func viewDidLoad() {
         super.viewDidLoad()
-        view.backgroundColor = .white
+        view.backgroundColor = AppColors.primaryBackground
         setupBaseUI()
         validateForm()
         nameTextField.delegate = self
@@ -121,7 +121,7 @@ class BaseTrackerViewController: UIViewController {
         additionalValidation()
         
         createButton.isEnabled = isFormValid
-        createButton.backgroundColor = isFormValid ? .black : .gray
+        createButton.backgroundColor = isFormValid ? AppColors.primaryText : UIColor.systemGray3
     }
     
     func setupCollectionController(
@@ -189,7 +189,8 @@ class BaseTrackerViewController: UIViewController {
     }
     
     func showCategorySelection() {
-        let categoryVM = trackerService.makeCategoryViewModel()
+        guard let realService = trackerService as? TrackerService else { return }
+        let categoryVM = realService.makeCategoryViewModel()
         let categoryVC = CategoryViewController(viewModel: categoryVM)
         categoryVC.modalPresentationStyle = .pageSheet
         categoryVC.selectedCategory = categoryViewModel.selectedCategory

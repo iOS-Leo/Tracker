@@ -53,7 +53,7 @@ final class FilterViewController: UIViewController {
     override func viewDidLoad() {
         super.viewDidLoad()
         setupTableView()
-        view.backgroundColor = .white
+        view.backgroundColor = AppColors.primaryBackground
     }
     
     // MARK: - Setup Methods

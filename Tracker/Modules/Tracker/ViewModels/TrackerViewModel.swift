@@ -51,7 +51,7 @@ final class TrackerViewModel {
     
     // MARK: - Properties
     
-    private let service: TrackerService
+    private var service: TrackerServiceProtocol
     private var allCategories: [TrackerCategory] = []
     
     private(set) var visibleCategories: [TrackerCategory] = []
@@ -66,10 +66,10 @@ final class TrackerViewModel {
     
     // MARK: - Init
     
-    init(service: TrackerService) {
+    init(service: TrackerServiceProtocol) {
         self.service = service
         
-        service.onUpdate = { [weak self] in
+        self.service.onUpdate = { [weak self] in
             self?.loadTrackers()
         }
     }
@@ -281,18 +281,9 @@ final class TrackerViewModel {
         }
     }
     
-//    private func isTrackerCompleted(_ tracker: Tracker, for date: Date) -> Bool {
-//        let completedRecords = service.loadCompletedTrackers()
-//        
-//        return completedRecords.contains { record in
-//            record.trackerId == tracker.id &&
-//            Calendar.current.isDate(record.date, inSameDayAs: date)
-//        }
-//    }
-    
     private func makeCellModel(for tracker: Tracker, date: Date) -> TrackerCellModel {
         let isFutureDate = date > Date()
-        //let isCompleted = isTrackerCompleted(tracker, for: date)
+
         let completedRecords = service.loadCompletedTrackers()
         let isCompleted = completedRecords.contains { record in
                 record.trackerId == tracker.id &&

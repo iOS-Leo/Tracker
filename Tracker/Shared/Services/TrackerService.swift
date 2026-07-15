@@ -9,7 +9,7 @@ import UIKit
 import CoreData
 import Logging
 
-final class TrackerService {
+ class TrackerService {
     
     // MARK: - Properties
     
@@ -162,3 +162,5 @@ extension TrackerService: TrackerStoreDelegate, TrackerRecordStoreDelegate {
         onUpdate?()
     }
 }
+
+extension TrackerService: TrackerServiceProtocol {}

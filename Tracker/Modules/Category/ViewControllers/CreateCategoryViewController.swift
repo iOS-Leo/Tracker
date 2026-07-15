@@ -33,7 +33,7 @@ final class CreateCategoryViewController: UIViewController {
     // MARK: - Lifecycle
     override func viewDidLoad() {
         super.viewDidLoad()
-        view.backgroundColor = .white
+        view.backgroundColor = AppColors.primaryBackground
         
         setupUI()
         setupActions()
@@ -69,7 +69,7 @@ final class CreateCategoryViewController: UIViewController {
         let isValid = !text.isEmpty
         
         doneButton.isEnabled = isValid
-        doneButton.backgroundColor = isValid ? .black : .gray
+        doneButton.backgroundColor = isValid ? AppColors.primaryText : UIColor.systemGray3
     }
     
     @objc private func doneTapped() {

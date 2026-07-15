@@ -11,7 +11,7 @@ final class CreateTrackerViewController: UIViewController {
     
     // MARK: - Properties
     weak var delegate: CreateTrackerDelegate?
-    private let trackerService: TrackerService
+    private let trackerService: TrackerServiceProtocol
     
     // MARK: - UI Elements
     private let titleLabel = UIFactory.makeTitleLabel(text: Constants.UI.Titles.createTracker)
@@ -28,7 +28,7 @@ final class CreateTrackerViewController: UIViewController {
     }()
     
     // MARK: - Init
-    init(service: TrackerService) {
+    init(service: TrackerServiceProtocol) {
         self.trackerService = service
         super.init(nibName: nil, bundle: nil)
     }
@@ -41,13 +41,13 @@ final class CreateTrackerViewController: UIViewController {
     // MARK: - Lifecycle
     override func viewDidLoad() {
         super.viewDidLoad()
-        view.backgroundColor = .white
+        view.backgroundColor = AppColors.primaryBackground
         setupUI()
     }
     
     // MARK: - Actions
     @objc private func didTapHabit() {
-        let nextVC = NewHabitViewController(service: trackerService, )
+        let nextVC = NewHabitViewController(service: trackerService)
         nextVC.delegate = self.delegate
         nextVC.modalPresentationStyle = .pageSheet
         present(nextVC, animated: true)

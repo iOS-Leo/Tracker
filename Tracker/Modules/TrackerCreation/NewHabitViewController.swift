@@ -12,7 +12,7 @@ final class NewHabitViewController: BaseTrackerViewController, ScheduleViewContr
     // MARK: - Properties
     private let collectionController = TrackerCollectionController()
     
-    init(service: TrackerService) {
+    init(service: TrackerServiceProtocol) {
         super.init(service: service, categoryViewModel: CategorySelectionViewModel())
     }
     
