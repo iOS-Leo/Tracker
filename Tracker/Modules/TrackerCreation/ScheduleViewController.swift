@@ -22,18 +22,18 @@ final class ScheduleViewController: UIViewController {
     private var selectedDays: [Int: Bool] = [:]
     
     private lazy var days: [DayItem] = [
-        DayItem(name: Constants.UI.Days.monday, iosWeekday: 2),
-        DayItem(name: Constants.UI.Days.tuesday, iosWeekday: 3),
-        DayItem(name: Constants.UI.Days.wednesday, iosWeekday: 4),
-        DayItem(name: Constants.UI.Days.thursday, iosWeekday: 5),
-        DayItem(name: Constants.UI.Days.friday, iosWeekday: 6),
-        DayItem(name: Constants.UI.Days.saturday, iosWeekday: 7),
-        DayItem(name: Constants.UI.Days.sunday, iosWeekday: 1)
+        DayItem(name: Constants.Text.Days.monday, iosWeekday: 2),
+        DayItem(name: Constants.Text.Days.tuesday, iosWeekday: 3),
+        DayItem(name: Constants.Text.Days.wednesday, iosWeekday: 4),
+        DayItem(name: Constants.Text.Days.thursday, iosWeekday: 5),
+        DayItem(name: Constants.Text.Days.friday, iosWeekday: 6),
+        DayItem(name: Constants.Text.Days.saturday, iosWeekday: 7),
+        DayItem(name: Constants.Text.Days.sunday, iosWeekday: 1)
     ]
     
     // MARK: - UI Elements
     
-    private let titleLabel = UIFactory.makeTitleLabel(text: Constants.UI.Titles.schedule)
+    private let titleLabel = UIFactory.makeTitleLabel(text: Constants.Text.Labels.schedule)
     
     private let tableView: UITableView = {
         let table = UITableView()
@@ -47,7 +47,7 @@ final class ScheduleViewController: UIViewController {
         return table
     }()
     
-    private lazy var doneButton = UIFactory.makePrimaryButton(title: Constants.UI.Buttons.done)
+    private lazy var doneButton = UIFactory.makePrimaryButton(title: Constants.Text.Buttons.done)
     
     // MARK: - Lifecycle
     

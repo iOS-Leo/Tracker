@@ -22,13 +22,12 @@ final class FilterViewController: UIViewController {
     
     private let titleLabel: UILabel = {
         let label = UILabel()
-        label.text = "Фильтры"
+        label.text = Constants.Text.Buttons.filters
         label.font = .systemFont(ofSize: 16, weight: .medium)
         label.textAlignment = .center
         label.translatesAutoresizingMaskIntoConstraints = false
         return label
     }()
-    
     
     private let tableView: UITableView = {
         let table = UITableView()
@@ -76,40 +75,40 @@ final class FilterViewController: UIViewController {
     }
 }
     
-    // MARK: - UITableViewDataSource
-    extension FilterViewController: UITableViewDataSource {
-        func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
-            return filters.count
-        }
-        
-        func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
-            let cell = tableView.dequeueReusableCell(withIdentifier: "FilterCell", for: indexPath)
-            let filter = filters[indexPath.row]
-            
-            cell.textLabel?.text = filter.title
-            cell.textLabel?.textColor = .label
-            cell.selectionStyle = .none
-            cell.backgroundColor = UIColor(resource: .backgroundDay)
-            
-            if filter.needsCheckmark && filter == currentFilter {
-                cell.accessoryType = .checkmark
-            } else {
-                cell.accessoryType = .none
-            }
-            
-            return cell
-        }
+// MARK: - UITableViewDataSource
+extension FilterViewController: UITableViewDataSource {
+    func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
+        return filters.count
     }
     
-    // MARK: - UITableViewDelegate
-    extension FilterViewController: UITableViewDelegate {
-        func tableView(_ tableView: UITableView, heightForRowAt indexPath: IndexPath) -> CGFloat {
-            return 75
+    func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
+        let cell = tableView.dequeueReusableCell(withIdentifier: "FilterCell", for: indexPath)
+        let filter = filters[indexPath.row]
+        
+        cell.textLabel?.text = filter.title
+        cell.textLabel?.textColor = .label
+        cell.selectionStyle = .none
+        cell.backgroundColor = UIColor(resource: .backgroundDay)
+        
+        if filter.needsCheckmark && filter == currentFilter {
+            cell.accessoryType = .checkmark
+        } else {
+            cell.accessoryType = .none
         }
         
-        func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
-            let selectedFilter = filters[indexPath.row]
-            delegate?.didSelectFilter(selectedFilter)
-            dismiss(animated: true)
-        }
+        return cell
     }
+}
+    
+// MARK: - UITableViewDelegate
+extension FilterViewController: UITableViewDelegate {
+    func tableView(_ tableView: UITableView, heightForRowAt indexPath: IndexPath) -> CGFloat {
+        return 75
+    }
+    
+    func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
+        let selectedFilter = filters[indexPath.row]
+        delegate?.didSelectFilter(selectedFilter)
+        dismiss(animated: true)
+    }
+}

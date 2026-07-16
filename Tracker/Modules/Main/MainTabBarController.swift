@@ -27,7 +27,7 @@ final class MainTabBarController: UITabBarController {
             tag: 0
         )
         
-        let statsVC = StatisticViewController()
+        let statsVC = StatisticsViewController(service: service)
         let statsNavigationController = UINavigationController(rootViewController: statsVC)
         statsNavigationController.tabBarItem = UITabBarItem(title: Constants.TabBar.statistics,
                                                             image: UIImage(resource: .statsIV),

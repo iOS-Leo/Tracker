@@ -17,10 +17,10 @@ enum TrackerFilterType: Int, CaseIterable {
     
     var title: String {
         switch self {
-        case .all: return "Все трекеры"
-        case .today: return "Трекеры на сегодня"
-        case .completed: return "Завершенные"
-        case .uncompleted: return "Незавершенные"
+        case .all: return Constants.Text.Filters.all
+        case .today: return Constants.Text.Filters.today
+        case .completed: return Constants.Text.Filters.completed
+        case .uncompleted: return Constants.Text.Filters.uncompleted
         }
     }
     
@@ -140,7 +140,7 @@ final class TrackerViewModel {
     
     func categoryTitle(for section: Int) -> String {
         if isPinnedSection(section) {
-            return "Закреплённые"
+            return Constants.Text.Labels.pinned
         }
         return visibleCategories[adjustedSection(for: section)].title
     }
@@ -283,13 +283,13 @@ final class TrackerViewModel {
     
     private func makeCellModel(for tracker: Tracker, date: Date) -> TrackerCellModel {
         let isFutureDate = date > Date()
-
+        
         let completedRecords = service.loadCompletedTrackers()
         let isCompleted = completedRecords.contains { record in
-                record.trackerId == tracker.id &&
-                Calendar.current.isDate(record.date, inSameDayAs: date)
-            }
-            
+            record.trackerId == tracker.id &&
+            Calendar.current.isDate(record.date, inSameDayAs: date)
+        }
+        
         let completedDays = completedDaysCount(for: tracker)
         
         return TrackerCellModel(

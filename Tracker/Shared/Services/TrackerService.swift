@@ -164,3 +164,9 @@ extension TrackerService: TrackerStoreDelegate, TrackerRecordStoreDelegate {
 }
 
 extension TrackerService: TrackerServiceProtocol {}
+
+extension TrackerService {
+    func getStatisticsViewModel() -> StatisticsViewModel {
+        return StatisticsViewModel(service: self)
+    }
+}

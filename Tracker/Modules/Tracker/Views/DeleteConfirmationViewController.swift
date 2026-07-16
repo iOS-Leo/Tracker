@@ -41,7 +41,7 @@ final class DeleteConfirmationViewController: UIViewController {
     
     private lazy var deleteButton: UIButton = {
         let button = UIButton(type: .system)
-        button.setTitle(Constants.UI.Buttons.delete, for: .normal)
+        button.setTitle(Constants.Text.Buttons.delete, for: .normal)
         button.setTitleColor(.red, for: .normal)
         button.titleLabel?.font = .systemFont(ofSize: 20, weight: .medium)
         button.backgroundColor = AppColors.secondaryBackground.withAlphaComponent(0.8)
@@ -51,7 +51,7 @@ final class DeleteConfirmationViewController: UIViewController {
     
     private lazy var cancelButton: UIButton = {
         let button = UIButton(type: .system)
-        button.setTitle(Constants.UI.Buttons.cancel, for: .normal)
+        button.setTitle(Constants.Text.Buttons.cancel, for: .normal)
         button.setTitleColor(.systemBlue, for: .normal)
         button.titleLabel?.font = .systemFont(ofSize: 20, weight: .semibold)
         button.backgroundColor = AppColors.secondaryBackground

@@ -40,7 +40,7 @@ final class IrregularEventViewController: BaseTrackerViewController {
     
     // MARK: - Actions
     override func getSchedule() -> [Int] {
-        return [1, 2, 3, 4, 5, 6, 7] 
+        return [1, 2, 3, 4, 5, 6, 7]
     }
     
     override func isHabit() -> Bool {
@@ -50,7 +50,7 @@ final class IrregularEventViewController: BaseTrackerViewController {
     // MARK: - Private Methods
     
     private func setupTitleAndData() {
-        titleLabel.text = trackerToEdit != nil ? Constants.UI.Titles.editEvent : Constants.UI.Titles.newEvent
+        titleLabel.text = trackerToEdit != nil ? Constants.Text.Titles.editEvent : Constants.Text.Titles.newEvent
         
         if let tracker = trackerToEdit {
             nameTextField.text = tracker.title
@@ -84,7 +84,7 @@ extension IrregularEventViewController: UITableViewDataSource {
     
     func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
         let cell = UITableViewCell(style: .subtitle, reuseIdentifier: "cell")
-        cell.textLabel?.text = Constants.UI.Titles.category
+        cell.textLabel?.text = Constants.Text.Titles.category
         cell.detailTextLabel?.text = categoryViewModel.categoryName
         cell.detailTextLabel?.textColor = .gray
         cell.accessoryType = .disclosureIndicator

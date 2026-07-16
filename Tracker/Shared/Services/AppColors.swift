@@ -15,4 +15,12 @@ enum AppColors {
     static let secondaryText = UIColor.secondaryLabel
     
     static let separator = UIColor.separator
+    
+    static let trackerCellContent = UIColor { traitCollection in
+        return traitCollection.userInterfaceStyle == .dark ? .black : .white
+    }
+    
+    static let trackerCellSubtext = UIColor { traitCollection in
+        return traitCollection.userInterfaceStyle == .dark ? .white : .black
+    }
 }

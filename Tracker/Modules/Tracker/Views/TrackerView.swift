@@ -1,5 +1,5 @@
 //
-//  TrackersView.swift
+//  TrackerView.swift
 //  Tracker
 //
 //  Created by Leo Gabuev on 27.05.2026.
@@ -32,7 +32,7 @@ final class TrackerView: UIViewController {
     
     private lazy var searchController: UISearchController = {
         let searchController = UISearchController(searchResultsController: nil)
-        searchController.searchBar.placeholder = Constants.UI.Placeholders.search
+        searchController.searchBar.placeholder = Constants.Text.Placeholders.search
         searchController.obscuresBackgroundDuringPresentation = false
         return searchController
     }()
@@ -53,7 +53,7 @@ final class TrackerView: UIViewController {
     
     private lazy var emptyStateLabel: UILabel = {
         let label = UILabel()
-        label.text = Constants.UI.Titles.whatToTrack
+        label.text = Constants.Text.Labels.whatToTrack
         label.font = UIFont.systemFont(ofSize: 12)
         label.textColor = .gray
         label.textAlignment = .center
@@ -71,7 +71,7 @@ final class TrackerView: UIViewController {
     
     private lazy var filterButton: UIButton = {
         let button = UIButton(type: .system)
-        button.setTitle("Фильтры", for: .normal)
+        button.setTitle(Constants.Text.Buttons.filters, for: .normal)
         button.backgroundColor = .systemBlue
         button.setTitleColor(.white, for: .normal)
         button.layer.cornerRadius = 22
@@ -151,7 +151,7 @@ final class TrackerView: UIViewController {
     }
     
     private func setupNavigationBar() {
-        title = Constants.UI.Titles.trackers
+        title = Constants.Text.Titles.trackers
         
         navigationController?.navigationBar.prefersLargeTitles = true
         
@@ -215,14 +215,14 @@ final class TrackerView: UIViewController {
             filterButton.isHidden = true
             
             emptyStateImageView.image = UIImage(resource: .stub)
-            emptyStateLabel.text = Constants.UI.Labels.whatToTrack
+            emptyStateLabel.text = Constants.Text.Labels.whatToTrack
             
         case .noResults:
             emptyStateView.isHidden = false
             filterButton.isHidden = false
             
             emptyStateImageView.image = UIImage(resource: .errorStub)
-            emptyStateLabel.text = Constants.UI.Labels.nothingFound
+            emptyStateLabel.text = Constants.Text.Labels.nothingFound
             
         case .content:
             emptyStateView.isHidden = true
@@ -242,7 +242,7 @@ final class TrackerView: UIViewController {
     }
     
     private func showDeleteTrackerAlert(at indexPath: IndexPath) {
-        let alertVC = DeleteConfirmationViewController(message: "Уверены, что хотите удалить трекер?")
+        let alertVC = DeleteConfirmationViewController(message: Constants.Text.Alerts.deleteTrackerConfirm)
         alertVC.modalPresentationStyle = .overCurrentContext
         
         alertVC.onDelete = { [weak self] in
@@ -253,7 +253,7 @@ final class TrackerView: UIViewController {
     }
     
     private func updateFilterButtonAppearance() {
-        let isActive = viewModel.isFilterActive() 
+        let isActive = viewModel.isFilterActive()
         filterButton.setTitleColor(isActive ? .red : .white, for: .normal)
     }
 }
@@ -321,17 +321,17 @@ extension TrackerView: UICollectionViewDelegate {
         let tracker = viewModel.tracker(at: indexPath)
         
         return UIContextMenuConfiguration(identifier: nil, previewProvider: nil) { _ in
-            let pinTitle = tracker.isPinned ? Constants.UI.ContextMenu.unpin : Constants.UI.ContextMenu.pin
+            let pinTitle = tracker.isPinned ? Constants.Text.ContextMenu.unpin : Constants.Text.ContextMenu.pin
             
             let pinAction = UIAction(title: pinTitle) { [weak self] _ in
                 self?.viewModel.togglePin(at: indexPath)
             }
             
-            let editAction = UIAction(title: Constants.UI.ContextMenu.edit) { [weak self] _ in
+            let editAction = UIAction(title: Constants.Text.ContextMenu.edit) { [weak self] _ in
                 self?.showEditTrackerScreen(at: indexPath)
             }
             
-            let deleteAction = UIAction(title: Constants.UI.ContextMenu.delete, attributes: .destructive) { [weak self] _ in
+            let deleteAction = UIAction(title: Constants.Text.ContextMenu.delete, attributes: .destructive) { [weak self] _ in
                 self?.showDeleteTrackerAlert(at: indexPath)
             }
             
@@ -350,7 +350,7 @@ extension TrackerView: TrackerCellDelegate {
 
 // MARK: - CreateTrackerDelegate
 extension TrackerView: CreateTrackerDelegate {
-    func didCreateTracker(name: String, schedule: [Int], emoji: String, color: UIColor, category: String,isHabit: Bool) {
+    func didCreateTracker(name: String, schedule: [Int], emoji: String, color: UIColor, category: String, isHabit: Bool) {
         viewModel.createTracker(
             name: name,
             schedule: schedule,
@@ -386,5 +386,3 @@ extension TrackerView: FilterViewControllerDelegate {
         updateFilterButtonAppearance()
     }
 }
-
-

@@ -14,10 +14,10 @@ final class CreateTrackerViewController: UIViewController {
     private let trackerService: TrackerServiceProtocol
     
     // MARK: - UI Elements
-    private let titleLabel = UIFactory.makeTitleLabel(text: Constants.UI.Titles.createTracker)
+    private let titleLabel = UIFactory.makeTitleLabel(text: Constants.Text.Titles.createTracker)
     
-    private lazy var habitButton = UIFactory.makePrimaryButton(title: Constants.UI.Buttons.habit)
-    private lazy var irregularEventButton = UIFactory.makePrimaryButton(title: Constants.UI.Buttons.irregularEvent)
+    private lazy var habitButton = UIFactory.makePrimaryButton(title: Constants.Text.Buttons.habit)
+    private lazy var irregularEventButton = UIFactory.makePrimaryButton(title: Constants.Text.Buttons.irregularEvent)
     
     private lazy var stackView: UIStackView = {
         let stack = UIStackView(arrangedSubviews: [habitButton, irregularEventButton])

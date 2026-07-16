@@ -5,7 +5,6 @@
 //  Created by Leo Gabuev on 07.07.2026.
 //
 
-
 import UIKit
 
 final class CategoryViewController: UIViewController {
@@ -16,7 +15,7 @@ final class CategoryViewController: UIViewController {
     
     var onCategorySelected: ((TrackerCategory) -> Void)?
     
-    private let titleLabel = UIFactory.makeTitleLabel(text: Constants.UI.Titles.category)
+    private let titleLabel = UIFactory.makeTitleLabel(text: Constants.Text.Titles.category)
     
     private let tableView: UITableView = {
         let table = UITableView()
@@ -40,7 +39,7 @@ final class CategoryViewController: UIViewController {
     
     private let emptyLabel: UILabel = {
         let label = UILabel()
-        label.text = Constants.UI.Titles.habitsAndEvents
+        label.text = Constants.Text.Labels.habitsAndEvents
         label.font = .systemFont(ofSize: 17)
         label.textColor = .gray
         label.textAlignment = .center
@@ -49,7 +48,7 @@ final class CategoryViewController: UIViewController {
         return label
     }()
     
-    private lazy var addButton = UIFactory.makePrimaryButton(title: Constants.UI.Buttons.addCategory)
+    private lazy var addButton = UIFactory.makePrimaryButton(title: Constants.Text.Buttons.addCategory)
     
     init(viewModel: CategoryViewModel) {
         self.viewModel = viewModel
@@ -143,14 +142,14 @@ final class CategoryViewController: UIViewController {
     }
     
     private func showDeleteAlert(for category: TrackerCategory, at indexPath: IndexPath) {
-        let alertVC = DeleteConfirmationViewController(message: Constants.UI.Placeholders.confirmDelete)
-            alertVC.modalPresentationStyle = .overCurrentContext
-            
-            alertVC.onDelete = { [weak self] in
-                self?.viewModel.deleteCategory(at: indexPath.row)
-            }
-            
-            present(alertVC, animated: true)
+        let alertVC = DeleteConfirmationViewController(message: Constants.Text.Alerts.deleteCategoryConfirm)
+        alertVC.modalPresentationStyle = .overCurrentContext
+        
+        alertVC.onDelete = { [weak self] in
+            self?.viewModel.deleteCategory(at: indexPath.row)
+        }
+        
+        present(alertVC, animated: true)
     }
 }
 
@@ -197,11 +196,11 @@ extension CategoryViewController: UITableViewDataSource, UITableViewDelegate {
         let category = viewModel.categories[indexPath.row]
         
         return UIContextMenuConfiguration(identifier: nil, previewProvider: nil) { _ in
-            let editAction = UIAction(title: Constants.UI.Buttons.edit) { [weak self] _ in
+            let editAction = UIAction(title: Constants.Text.Buttons.edit) { [weak self] _ in
                 self?.editCategory(category)
             }
             
-            let deleteAction = UIAction(title: Constants.UI.Buttons.delete, attributes: .destructive) { [weak self] _ in
+            let deleteAction = UIAction(title: Constants.Text.Buttons.delete, attributes: .destructive) { [weak self] _ in
                 self?.showDeleteAlert(for: category, at: indexPath)
             }
             

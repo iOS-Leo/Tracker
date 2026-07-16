@@ -23,12 +23,13 @@ final class CreateCategoryViewController: UIViewController {
     required init?(coder: NSCoder) {
         nil
     }
+    
     // MARK: - UI Elements
-    private let titleLabel = UIFactory.makeTitleLabel(text: Constants.UI.Titles.newCategory)
+    private let titleLabel = UIFactory.makeTitleLabel(text: Constants.Text.Titles.newCategory)
     
-    private let nameTextField = UIFactory.makeTextField(placeholder: Constants.UI.Placeholders.categoryName)
+    private let nameTextField = UIFactory.makeTextField(placeholder: Constants.Text.Placeholders.categoryName)
     
-    private lazy var doneButton = UIFactory.makePrimaryButton(title: Constants.UI.Buttons.done)
+    private lazy var doneButton = UIFactory.makePrimaryButton(title: Constants.Text.Buttons.done)
     
     // MARK: - Lifecycle
     override func viewDidLoad() {

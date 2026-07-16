@@ -25,15 +25,15 @@ class BaseTrackerViewController: UIViewController {
     
     // MARK: - UI Elements
     
-    let titleLabel = UIFactory.makeTitleLabel(text: Constants.UI.Titles.newHabit)
+    let titleLabel = UIFactory.makeTitleLabel(text: Constants.Text.Titles.newHabit)
     
-    let nameTextField = UIFactory.makeTextField(placeholder: Constants.UI.Placeholders.trackerName)
+    let nameTextField = UIFactory.makeTextField(placeholder: Constants.Text.Placeholders.trackerName)
     
     let inputStackView = UIFactory.makeVerticalStackView(spacing: 8)
     
-    lazy var createButton = UIFactory.makePrimaryButton(title: Constants.UI.Buttons.create)
+    lazy var createButton = UIFactory.makePrimaryButton(title: Constants.Text.Buttons.create)
     
-    lazy var cancelButton = UIFactory.makeSecondaryButton(title: Constants.UI.Buttons.cancel)
+    lazy var cancelButton = UIFactory.makeSecondaryButton(title: Constants.Text.Buttons.cancel)
     
     let buttonsStackView = UIFactory.makeHorizontalStackView(spacing: 8, distribution: .fillEqually)
     
@@ -49,7 +49,7 @@ class BaseTrackerViewController: UIViewController {
     
     let warningLabel: UILabel = {
         let label = UILabel()
-        label.text = Constants.UI.Placeholders.habitLimit
+        label.text = Constants.Text.Labels.habitLimit
         label.textColor = .red
         label.font = .systemFont(ofSize: 17, weight: .light)
         label.textAlignment = .center
@@ -178,7 +178,7 @@ class BaseTrackerViewController: UIViewController {
         view.window?.rootViewController?.dismiss(animated: true, completion: nil)
     }
     
-    // MARK: - Override Methods (переопределяются в наследниках)
+    // MARK: - Override Methods 
     
     func getSchedule() -> [Int] {
         return []
@@ -226,9 +226,9 @@ class BaseTrackerViewController: UIViewController {
     func updateDaysCountLabel() {
         guard trackerToEdit != nil else { return }
         daysCountLabel.text = String.localizedStringWithFormat(
-                NSLocalizedString("StringKey", comment: "Pluralization for days count"),
-                completedDaysCount
-            )
+            NSLocalizedString("StringKey", comment: "Pluralization for days count"),
+            completedDaysCount
+        )
     }
     
     // MARK: - Private Methods
