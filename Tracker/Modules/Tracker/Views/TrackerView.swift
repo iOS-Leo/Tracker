@@ -21,7 +21,7 @@ final class TrackerView: UIViewController {
         picker.translatesAutoresizingMaskIntoConstraints = false
         return picker
     }()
-
+    
     private lazy var addButton: UIBarButtonItem = {
         let button = UIButton(type: .system)
         button.setImage(UIImage(resource: .plus), for: .normal)
@@ -74,7 +74,7 @@ final class TrackerView: UIViewController {
         button.setTitle(Constants.Text.Buttons.filters, for: .normal)
         button.backgroundColor = .systemBlue
         button.setTitleColor(.white, for: .normal)
-        button.layer.cornerRadius = 22
+        button.layer.cornerRadius = 16
         button.titleLabel?.font = .systemFont(ofSize: 16, weight: .medium)
         button.translatesAutoresizingMaskIntoConstraints = false
         button.addTarget(self, action: #selector(filterTapped), for: .touchUpInside)
@@ -104,18 +104,15 @@ final class TrackerView: UIViewController {
         setupConstraints()
         
         viewModel.onStateChanged = { [weak self] state in
-            guard let self else { return }
-            
             switch state {
             case .noData(let date), .noResults(let date):
-                self.datePicker.date = date
-                self.updateEmptyState(with: state)
-                self.collectionView.reloadData()
+                self?.datePicker.date = date
                 
             case .content(_, let date):
-                self.datePicker.date = date
-                self.updateEmptyState(with: state)
+                self?.datePicker.date = date
             }
+            
+            self?.updateEmptyState(with: state)
         }
         viewModel.loadTrackers()
     }
@@ -203,9 +200,9 @@ final class TrackerView: UIViewController {
             datePicker.widthAnchor.constraint(equalToConstant: 110),
             
             filterButton.centerXAnchor.constraint(equalTo: view.centerXAnchor),
-            filterButton.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor, constant: -20),
-            filterButton.widthAnchor.constraint(equalToConstant: 140),
-            filterButton.heightAnchor.constraint(equalToConstant: 44),
+            filterButton.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor, constant: -16),
+            filterButton.widthAnchor.constraint(equalToConstant: 114),
+            filterButton.heightAnchor.constraint(equalToConstant: 50)
             
         ])
     }
@@ -245,6 +242,8 @@ final class TrackerView: UIViewController {
             emptyStateView.isHidden = true
             filterButton.isHidden = false
         }
+        
+        collectionView.reloadData()
     }
     
     private func setupCollectionView() {
@@ -360,13 +359,10 @@ extension TrackerView: UICollectionViewDelegate {
 // MARK: - TrackerCellDelegate
 extension TrackerView: TrackerCellDelegate {
     func didTapCheckButton(cell: TrackerCell) {
-        guard let indexPath = collectionView.indexPath(for: cell) else { return }
-        
         AnalyticsService.shared.logClick(item: "track")
         
+        guard let indexPath = collectionView.indexPath(for: cell) else { return }
         viewModel.toggleTracker(at: indexPath, date: datePicker.date)
-        
-        collectionView.reconfigureItems(at: [indexPath])
     }
 }
 

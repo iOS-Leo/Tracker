@@ -3,20 +3,11 @@ import UIKit
 final class StatisticsViewController: UIViewController {
     
     private let viewModel: StatisticsViewModel
-    
-    private let titleLabel: UILabel = {
-        let label = UILabel()
-        label.text = Constants.Text.Titles.statistics
-        label.font = .systemFont(ofSize: 34, weight: .bold)
-        label.textColor = .label
-        label.translatesAutoresizingMaskIntoConstraints = false
-        return label
-    }()
+
     
     private let emptyView: StatisticsEmptyView = {
         let view = StatisticsEmptyView()
         view.translatesAutoresizingMaskIntoConstraints = false
-        view.isHidden = true
         return view
     }()
     
@@ -38,16 +29,16 @@ final class StatisticsViewController: UIViewController {
     
     @available(*, unavailable)
     required init?(coder: NSCoder) {
-        nil
+        return nil
     }
     
     // MARK: - Lifecycle
     
     override func viewDidLoad() {
         super.viewDidLoad()
-        view.backgroundColor = .systemBackground
+        view.backgroundColor = AppColors.primaryBackground
         
-        navigationController?.setNavigationBarHidden(true, animated: false)
+        setupNavigationBar()
         
         setupUI()
         setupTableView()
@@ -63,24 +54,38 @@ final class StatisticsViewController: UIViewController {
     
     // MARK: - Private Methods
     
+    private func setupNavigationBar() {
+        title = Constants.Text.Titles.statistics
+        
+        navigationController?.navigationBar.prefersLargeTitles = true
+        
+        navigationController?.navigationBar.largeTitleTextAttributes = [
+            .font: UIFont.systemFont(ofSize: 34, weight: .bold),
+            .foregroundColor: AppColors.primaryText
+        ]
+        
+        navigationController?.navigationBar.titleTextAttributes = [
+            .font: UIFont.systemFont(ofSize: 17, weight: .bold),
+            .foregroundColor: AppColors.primaryText
+        ]
+    }
+    
     private func setupUI() {
-        view.addSubview(titleLabel)
+        
         view.addSubview(emptyView)
         view.addSubview(tableView)
         
         NSLayoutConstraint.activate([
-            titleLabel.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor, constant: 44),
-            titleLabel.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 16),
             
-            emptyView.topAnchor.constraint(equalTo: titleLabel.bottomAnchor, constant: 100),
-            emptyView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
-            emptyView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
-            emptyView.bottomAnchor.constraint(equalTo: view.bottomAnchor),
-            
-            tableView.topAnchor.constraint(equalTo: titleLabel.bottomAnchor, constant: 77),
+            tableView.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor, constant: 77),
             tableView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
             tableView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
-            tableView.bottomAnchor.constraint(equalTo: view.bottomAnchor)
+            tableView.bottomAnchor.constraint(equalTo: view.bottomAnchor),
+            
+            emptyView.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor, constant: -100),
+            emptyView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+            emptyView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+            emptyView.bottomAnchor.constraint(equalTo: view.bottomAnchor)
         ])
     }
     
