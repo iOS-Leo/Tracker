@@ -21,7 +21,7 @@ final class TrackerView: UIViewController {
         picker.translatesAutoresizingMaskIntoConstraints = false
         return picker
     }()
-    
+
     private lazy var addButton: UIBarButtonItem = {
         let button = UIButton(type: .system)
         button.setImage(UIImage(resource: .plus), for: .normal)
@@ -102,23 +102,38 @@ final class TrackerView: UIViewController {
         setupNavigationBar()
         setupView()
         setupConstraints()
-   
+        
         viewModel.onStateChanged = { [weak self] state in
+            guard let self else { return }
+            
             switch state {
             case .noData(let date), .noResults(let date):
-                self?.datePicker.date = date
+                self.datePicker.date = date
+                self.updateEmptyState(with: state)
+                self.collectionView.reloadData()
                 
             case .content(_, let date):
-                self?.datePicker.date = date
+                self.datePicker.date = date
+                self.updateEmptyState(with: state)
             }
-            
-            self?.updateEmptyState(with: state)
         }
         viewModel.loadTrackers()
     }
     
+    override func viewDidAppear(_ animated: Bool) {
+        super.viewDidAppear(animated)
+        AnalyticsService.shared.logOpenClose(event: "open")
+    }
+    
+    override func viewDidDisappear(_ animated: Bool) {
+        super.viewDidDisappear(animated)
+        AnalyticsService.shared.logOpenClose(event: "close")
+    }
+    
     // MARK: - Actions
     @objc private func addTapped() {
+        AnalyticsService.shared.logClick(item: "add_track")
+        
         let createTrackerVC = CreateTrackerViewController(service: trackerService)
         createTrackerVC.delegate = self
         createTrackerVC.modalPresentationStyle = .pageSheet
@@ -130,6 +145,8 @@ final class TrackerView: UIViewController {
     }
     
     @objc private func filterTapped() {
+        AnalyticsService.shared.logClick(item: "filter")
+        
         let currentFilter = viewModel.getCurrentFilter()
         
         let filterVC = FilterViewController(currentFilter: currentFilter)
@@ -228,8 +245,6 @@ final class TrackerView: UIViewController {
             emptyStateView.isHidden = true
             filterButton.isHidden = false
         }
-        
-        collectionView.reloadData()
     }
     
     private func setupCollectionView() {
@@ -328,10 +343,12 @@ extension TrackerView: UICollectionViewDelegate {
             }
             
             let editAction = UIAction(title: Constants.Text.ContextMenu.edit) { [weak self] _ in
+                AnalyticsService.shared.logClick(item: "edit")
                 self?.showEditTrackerScreen(at: indexPath)
             }
             
             let deleteAction = UIAction(title: Constants.Text.ContextMenu.delete, attributes: .destructive) { [weak self] _ in
+                AnalyticsService.shared.logClick(item: "delete")
                 self?.showDeleteTrackerAlert(at: indexPath)
             }
             
@@ -344,7 +361,12 @@ extension TrackerView: UICollectionViewDelegate {
 extension TrackerView: TrackerCellDelegate {
     func didTapCheckButton(cell: TrackerCell) {
         guard let indexPath = collectionView.indexPath(for: cell) else { return }
+        
+        AnalyticsService.shared.logClick(item: "track")
+        
         viewModel.toggleTracker(at: indexPath, date: datePicker.date)
+        
+        collectionView.reconfigureItems(at: [indexPath])
     }
 }
 
