@@ -34,8 +34,8 @@ enum UIFactory {
     static func makePrimaryButton(title: String, fontSize: CGFloat = 16, action: Selector? = nil, target: Any? = nil) -> UIButton {
         let button = UIButton(type: .system)
         button.setTitle(title, for: .normal)
-        button.setTitleColor(.white, for: .normal)
-        button.backgroundColor = .black
+        button.setTitleColor(AppColors.secondaryBackground, for: .normal)
+        button.backgroundColor = AppColors.primaryText
         button.layer.cornerRadius = 16
         button.titleLabel?.font = .systemFont(ofSize: fontSize, weight: .medium)
         button.translatesAutoresizingMaskIntoConstraints = false
@@ -51,7 +51,7 @@ enum UIFactory {
         let button = UIButton(type: .system)
         button.setTitle(title, for: .normal)
         button.setTitleColor(textColor, for: .normal)
-        button.backgroundColor = .white
+        button.backgroundColor = AppColors.secondaryBackground
         button.layer.cornerRadius = 16
         button.layer.borderWidth = 1
         button.layer.borderColor = borderColor.cgColor
@@ -71,7 +71,7 @@ enum UIFactory {
         let textField = UITextField()
         textField.placeholder = placeholder
         textField.font = .systemFont(ofSize: fontSize)
-        textField.textColor = .black
+        textField.textColor = AppColors.primaryText
         textField.backgroundColor = UIColor(resource: .backgroundDay)
         textField.layer.cornerRadius = 16
         textField.layer.masksToBounds = true
@@ -106,7 +106,7 @@ enum UIFactory {
     
     // MARK: - CollectionView
     
-    static func makeCollectionView(backgroundColor: UIColor = .white) -> UICollectionView {
+    static func makeCollectionView(backgroundColor: UIColor = AppColors.secondaryBackground) -> UICollectionView {
         let layout = UICollectionViewFlowLayout()
         let cv = UICollectionView(frame: .zero, collectionViewLayout: layout)
         cv.backgroundColor = backgroundColor

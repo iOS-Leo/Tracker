@@ -12,7 +12,7 @@ final class NewHabitViewController: BaseTrackerViewController, ScheduleViewContr
     // MARK: - Properties
     private let collectionController = TrackerCollectionController()
     
-    init(service: TrackerService) {
+    init(service: TrackerServiceProtocol) {
         super.init(service: service, categoryViewModel: CategorySelectionViewModel())
     }
     
@@ -52,7 +52,7 @@ final class NewHabitViewController: BaseTrackerViewController, ScheduleViewContr
     // MARK: - ScheduleViewControllerDelegate
     func didUpdateSchedule(selectedDays: [Int]) {
         self.selectedDays = selectedDays
-        updateScheduleCell(selectedDays: selectedDays)
+        tableView.reloadRows(at: [IndexPath(row: 1, section: 0)], with: .none)
         validateForm()
     }
     
@@ -60,16 +60,16 @@ final class NewHabitViewController: BaseTrackerViewController, ScheduleViewContr
     
     private func setupTitleAndData() {
         if let tracker = trackerToEdit {
-            titleLabel.text = Constants.UI.Titles.editHabit
+            titleLabel.text = Constants.Text.Titles.editHabit
             nameTextField.text = tracker.title
             selectedEmoji = tracker.emoji
             selectedColor = tracker.color
             selectedDays = tracker.schedule
             
             updateDaysCountLabel()
-            updateScheduleCell(selectedDays: selectedDays)
+            tableView.reloadRows(at: [IndexPath(row: 1, section: 0)], with: .none)
         } else {
-            titleLabel.text = Constants.UI.Titles.newHabit
+            titleLabel.text = Constants.Text.Titles.newHabit
         }
     }
     
@@ -88,27 +88,34 @@ final class NewHabitViewController: BaseTrackerViewController, ScheduleViewContr
         ])
     }
     
-    func updateScheduleCell(selectedDays: [Int]) {
-        let dayMapping = [1: "Вс", 2: "Пн", 3: "Вт", 4: "Ср", 5: "Чт", 6: "Пт", 7: "Сб"]
-        let indexPath = IndexPath(row: 1, section: 0)
-        
-        guard let cell = tableView.cellForRow(at: indexPath) else { return }
-        
+    private var scheduleDisplayText: String {
         if selectedDays.count == 7 {
-            cell.detailTextLabel?.text = Constants.UI.Labels.everyDay
-        } else if !selectedDays.isEmpty {
-            let sortedDays = selectedDays.sorted { d1, d2 in
-                let order = [2, 3, 4, 5, 6, 7, 1]
-                let index1 = order.firstIndex(of: d1) ?? order.count
-                let index2 = order.firstIndex(of: d2) ?? order.count
-                return index1 < index2
-            }
-            let dayStrings = sortedDays.compactMap { dayMapping[$0] }
-            cell.detailTextLabel?.text = dayStrings.joined(separator: ", ")
-        } else {
-            cell.detailTextLabel?.text = ""
+            return Constants.Text.Labels.everyDay
         }
+        
+        guard !selectedDays.isEmpty else { return "" }
+        
+        let dayOrder = [2, 3, 4, 5, 6, 7, 1]
+        
+        let dayMapping: [Int: String] = [
+            1: Constants.Text.Days.sunShort,
+            2: Constants.Text.Days.monShort,
+            3: Constants.Text.Days.tueShort,
+            4: Constants.Text.Days.wedShort,
+            5: Constants.Text.Days.thuShort,
+            6: Constants.Text.Days.friShort,
+            7: Constants.Text.Days.satShort
+        ]
+        
+        let sortedDays = selectedDays.sorted { d1, d2 in
+            let i1 = dayOrder.firstIndex(of: d1) ?? dayOrder.count
+            let i2 = dayOrder.firstIndex(of: d2) ?? dayOrder.count
+            return i1 < i2
+        }
+        
+        return sortedDays.compactMap { dayMapping[$0] }.joined(separator: ", ")
     }
+
 }
 
 // MARK: - UITableViewDataSource, UITableViewDelegate
@@ -128,11 +135,12 @@ extension NewHabitViewController: UITableViewDataSource, UITableViewDelegate {
         }
         
         if indexPath.row == 0 {
-            cell.textLabel?.text = Constants.UI.Titles.category
+            cell.textLabel?.text = Constants.Text.Titles.category
             cell.detailTextLabel?.text = categoryViewModel.categoryName
             cell.detailTextLabel?.textColor = .gray
         } else {
-            cell.textLabel?.text = Constants.UI.Titles.schedule
+            cell.textLabel?.text = Constants.Text.Labels.schedule
+            cell.detailTextLabel?.text = scheduleDisplayText
         }
         return cell
     }

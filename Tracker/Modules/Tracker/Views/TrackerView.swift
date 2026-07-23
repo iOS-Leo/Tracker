@@ -1,5 +1,5 @@
 //
-//  TrackersView.swift
+//  TrackerView.swift
 //  Tracker
 //
 //  Created by Leo Gabuev on 27.05.2026.
@@ -11,7 +11,7 @@ final class TrackerView: UIViewController {
     
     // MARK: - Properties
     private let viewModel: TrackerViewModel
-    private let trackerService: TrackerService
+    private let trackerService: TrackerServiceProtocol
     
     // MARK: - UI Elements
     private lazy var datePicker: UIDatePicker = {
@@ -25,14 +25,14 @@ final class TrackerView: UIViewController {
     private lazy var addButton: UIBarButtonItem = {
         let button = UIButton(type: .system)
         button.setImage(UIImage(resource: .plus), for: .normal)
-        button.tintColor = .black
+        button.tintColor = AppColors.primaryText
         button.addTarget(self, action: #selector(addTapped), for: .touchUpInside)
         return UIBarButtonItem(customView: button)
     }()
     
     private lazy var searchController: UISearchController = {
         let searchController = UISearchController(searchResultsController: nil)
-        searchController.searchBar.placeholder = Constants.UI.Placeholders.search
+        searchController.searchBar.placeholder = Constants.Text.Placeholders.search
         searchController.obscuresBackgroundDuringPresentation = false
         return searchController
     }()
@@ -53,7 +53,7 @@ final class TrackerView: UIViewController {
     
     private lazy var emptyStateLabel: UILabel = {
         let label = UILabel()
-        label.text = Constants.UI.Titles.whatToTrack
+        label.text = Constants.Text.Labels.whatToTrack
         label.font = UIFont.systemFont(ofSize: 12)
         label.textColor = .gray
         label.textAlignment = .center
@@ -64,13 +64,25 @@ final class TrackerView: UIViewController {
     private lazy var collectionView: UICollectionView = {
         let layout = UICollectionViewFlowLayout()
         let cv = UICollectionView(frame: .zero, collectionViewLayout: layout)
-        cv.backgroundColor = .white
+        cv.backgroundColor = AppColors.primaryBackground
         cv.translatesAutoresizingMaskIntoConstraints = false
         return cv
     }()
     
+    private lazy var filterButton: UIButton = {
+        let button = UIButton(type: .system)
+        button.setTitle(Constants.Text.Buttons.filters, for: .normal)
+        button.backgroundColor = .systemBlue
+        button.setTitleColor(.white, for: .normal)
+        button.layer.cornerRadius = 16
+        button.titleLabel?.font = .systemFont(ofSize: 16, weight: .medium)
+        button.translatesAutoresizingMaskIntoConstraints = false
+        button.addTarget(self, action: #selector(filterTapped), for: .touchUpInside)
+        return button
+    }()
+    
     // MARK: - Init
-    init(service: TrackerService) {
+    init(service: TrackerServiceProtocol) {
         self.trackerService = service
         self.viewModel = TrackerViewModel(service: service)
         super.init(nibName: nil, bundle: nil)
@@ -92,14 +104,33 @@ final class TrackerView: UIViewController {
         setupConstraints()
         
         viewModel.onStateChanged = { [weak self] state in
+            switch state {
+            case .noData(let date), .noResults(let date):
+                self?.datePicker.date = date
+                
+            case .content(_, let date):
+                self?.datePicker.date = date
+            }
+            
             self?.updateEmptyState(with: state)
         }
-        
         viewModel.loadTrackers()
+    }
+    
+    override func viewDidAppear(_ animated: Bool) {
+        super.viewDidAppear(animated)
+        AnalyticsService.shared.logOpenClose(event: "open")
+    }
+    
+    override func viewDidDisappear(_ animated: Bool) {
+        super.viewDidDisappear(animated)
+        AnalyticsService.shared.logOpenClose(event: "close")
     }
     
     // MARK: - Actions
     @objc private func addTapped() {
+        AnalyticsService.shared.logClick(item: "add_track")
+        
         let createTrackerVC = CreateTrackerViewController(service: trackerService)
         createTrackerVC.delegate = self
         createTrackerVC.modalPresentationStyle = .pageSheet
@@ -110,6 +141,18 @@ final class TrackerView: UIViewController {
         viewModel.updateVisibleCategories(date: datePicker.date, searchText: searchController.searchBar.text ?? "")
     }
     
+    @objc private func filterTapped() {
+        AnalyticsService.shared.logClick(item: "filter")
+        
+        let currentFilter = viewModel.getCurrentFilter()
+        
+        let filterVC = FilterViewController(currentFilter: currentFilter)
+        filterVC.delegate = self
+        filterVC.modalPresentationStyle = .pageSheet
+        
+        present(filterVC, animated: true)
+    }
+    
     // MARK: - Setup Methods
     private func setupView() {
         view.addSubview(collectionView)
@@ -117,10 +160,12 @@ final class TrackerView: UIViewController {
         
         emptyStateView.addSubview(emptyStateImageView)
         emptyStateView.addSubview(emptyStateLabel)
+        
+        view.addSubview(filterButton)
     }
     
     private func setupNavigationBar() {
-        title = Constants.UI.Titles.trackers
+        title = Constants.Text.Titles.trackers
         
         navigationController?.navigationBar.prefersLargeTitles = true
         
@@ -152,7 +197,13 @@ final class TrackerView: UIViewController {
             collectionView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
             collectionView.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor),
             
-            datePicker.widthAnchor.constraint(equalToConstant: 110)
+            datePicker.widthAnchor.constraint(equalToConstant: 110),
+            
+            filterButton.centerXAnchor.constraint(equalTo: view.centerXAnchor),
+            filterButton.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor, constant: -16),
+            filterButton.widthAnchor.constraint(equalToConstant: 114),
+            filterButton.heightAnchor.constraint(equalToConstant: 50)
+            
         ])
     }
     
@@ -173,17 +224,23 @@ final class TrackerView: UIViewController {
     
     private func updateEmptyState(with state: State) {
         switch state {
-        case .empty:
+        case .noData:
             emptyStateView.isHidden = false
+            filterButton.isHidden = true
             
-            let isSearching = searchController.isActive &&
-            !(searchController.searchBar.text?.isEmpty ?? true)
+            emptyStateImageView.image = UIImage(resource: .stub)
+            emptyStateLabel.text = Constants.Text.Labels.whatToTrack
             
-            emptyStateImageView.image = UIImage(resource: isSearching ? .errorStub : .stub)
-            emptyStateLabel.text = isSearching ? Constants.UI.Labels.nothingFound : Constants.UI.Labels.whatToTrack
+        case .noResults:
+            emptyStateView.isHidden = false
+            filterButton.isHidden = false
+            
+            emptyStateImageView.image = UIImage(resource: .errorStub)
+            emptyStateLabel.text = Constants.Text.Labels.nothingFound
             
         case .content:
             emptyStateView.isHidden = true
+            filterButton.isHidden = false
         }
         
         collectionView.reloadData()
@@ -194,10 +251,12 @@ final class TrackerView: UIViewController {
         collectionView.delegate = self
         collectionView.register(HeaderView.self, forSupplementaryViewOfKind: UICollectionView.elementKindSectionHeader, withReuseIdentifier: HeaderView.identifier)
         collectionView.register(TrackerCell.self, forCellWithReuseIdentifier: "TrackerCell")
+        collectionView.contentInset = UIEdgeInsets(top: 0, left: 0, bottom: 80, right: 0)
+        collectionView.scrollIndicatorInsets = collectionView.contentInset
     }
     
     private func showDeleteTrackerAlert(at indexPath: IndexPath) {
-        let alertVC = DeleteConfirmationViewController(message: "Уверены, что хотите удалить трекер?")
+        let alertVC = DeleteConfirmationViewController(message: Constants.Text.Alerts.deleteTrackerConfirm)
         alertVC.modalPresentationStyle = .overCurrentContext
         
         alertVC.onDelete = { [weak self] in
@@ -205,6 +264,11 @@ final class TrackerView: UIViewController {
         }
         
         present(alertVC, animated: true)
+    }
+    
+    private func updateFilterButtonAppearance() {
+        let isActive = viewModel.isFilterActive()
+        filterButton.setTitleColor(isActive ? .red : .white, for: .normal)
     }
 }
 
@@ -271,17 +335,19 @@ extension TrackerView: UICollectionViewDelegate {
         let tracker = viewModel.tracker(at: indexPath)
         
         return UIContextMenuConfiguration(identifier: nil, previewProvider: nil) { _ in
-            let pinTitle = tracker.isPinned ? Constants.UI.ContextMenu.unpin : Constants.UI.ContextMenu.pin
+            let pinTitle = tracker.isPinned ? Constants.Text.ContextMenu.unpin : Constants.Text.ContextMenu.pin
             
             let pinAction = UIAction(title: pinTitle) { [weak self] _ in
                 self?.viewModel.togglePin(at: indexPath)
             }
             
-            let editAction = UIAction(title: Constants.UI.ContextMenu.edit) { [weak self] _ in
+            let editAction = UIAction(title: Constants.Text.ContextMenu.edit) { [weak self] _ in
+                AnalyticsService.shared.logClick(item: "edit")
                 self?.showEditTrackerScreen(at: indexPath)
             }
             
-            let deleteAction = UIAction(title: Constants.UI.ContextMenu.delete, attributes: .destructive) { [weak self] _ in
+            let deleteAction = UIAction(title: Constants.Text.ContextMenu.delete, attributes: .destructive) { [weak self] _ in
+                AnalyticsService.shared.logClick(item: "delete")
                 self?.showDeleteTrackerAlert(at: indexPath)
             }
             
@@ -293,6 +359,8 @@ extension TrackerView: UICollectionViewDelegate {
 // MARK: - TrackerCellDelegate
 extension TrackerView: TrackerCellDelegate {
     func didTapCheckButton(cell: TrackerCell) {
+        AnalyticsService.shared.logClick(item: "track")
+        
         guard let indexPath = collectionView.indexPath(for: cell) else { return }
         viewModel.toggleTracker(at: indexPath, date: datePicker.date)
     }
@@ -300,7 +368,7 @@ extension TrackerView: TrackerCellDelegate {
 
 // MARK: - CreateTrackerDelegate
 extension TrackerView: CreateTrackerDelegate {
-    func didCreateTracker(name: String, schedule: [Int], emoji: String, color: UIColor, category: String,isHabit: Bool) {
+    func didCreateTracker(name: String, schedule: [Int], emoji: String, color: UIColor, category: String, isHabit: Bool) {
         viewModel.createTracker(
             name: name,
             schedule: schedule,
@@ -327,5 +395,12 @@ extension TrackerView: CreateTrackerDelegate {
 extension TrackerView: UISearchResultsUpdating {
     func updateSearchResults(for searchController: UISearchController) {
         viewModel.updateVisibleCategories(date: datePicker.date, searchText: searchController.searchBar.text ?? "")
+    }
+}
+
+extension TrackerView: FilterViewControllerDelegate {
+    func didSelectFilter(_ filter: TrackerFilterType) {
+        viewModel.applyFilter(filter)
+        updateFilterButtonAppearance()
     }
 }

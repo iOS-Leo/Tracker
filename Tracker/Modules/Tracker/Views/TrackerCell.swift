@@ -35,7 +35,7 @@ final class TrackerCell: UICollectionViewCell {
     let titleLabel : UILabel = {
         let label = UILabel()
         label.font = .systemFont(ofSize: 12, weight: .medium)
-        label.textColor = .black
+        label.textColor = AppColors.trackerCellContent
         label.numberOfLines = 2
         label.lineBreakMode = .byWordWrapping
         label.translatesAutoresizingMaskIntoConstraints = false
@@ -44,7 +44,7 @@ final class TrackerCell: UICollectionViewCell {
     
     private let daysLabel : UILabel = {
         let label = UILabel()
-        label.textColor = .black
+        label.textColor = AppColors.trackerCellSubtext
         label.font = .systemFont(ofSize: 12, weight: .medium)
         label.translatesAutoresizingMaskIntoConstraints = false
         return label
@@ -53,7 +53,7 @@ final class TrackerCell: UICollectionViewCell {
     let checkButton : UIButton = {
         let button = UIButton(type: .system)
         button.setImage(UIImage(resource: .plus), for: .normal)
-        button.tintColor = .white
+        button.tintColor = AppColors.trackerCellContent
         button.layer.cornerRadius = 16
         button.clipsToBounds = true
         button.translatesAutoresizingMaskIntoConstraints = false
@@ -153,7 +153,9 @@ final class TrackerCell: UICollectionViewCell {
         
         titleLabel.text = model.title
         emojiLabel.text = model.emoji
-        daysLabel.text = "\(model.completedDays) дней"
+        daysLabel.text = String.localizedStringWithFormat(
+            NSLocalizedString("StringKey", comment: "Pluralization for days"),
+            model.completedDays)
         
         cardView.backgroundColor = model.color
         checkButton.backgroundColor = model.color

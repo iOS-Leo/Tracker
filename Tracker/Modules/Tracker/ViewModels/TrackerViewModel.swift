@@ -9,9 +9,30 @@ import UIKit
 
 // MARK: - Models
 
+enum TrackerFilterType: Int, CaseIterable {
+    case all = 0
+    case today = 1
+    case completed = 2
+    case uncompleted = 3
+    
+    var title: String {
+        switch self {
+        case .all: return Constants.Text.Filters.all
+        case .today: return Constants.Text.Filters.today
+        case .completed: return Constants.Text.Filters.completed
+        case .uncompleted: return Constants.Text.Filters.uncompleted
+        }
+    }
+    
+    var needsCheckmark: Bool {
+        return self == .completed || self == .uncompleted
+    }
+}
+
 enum State {
-    case empty
-    case content([TrackerCategory])
+    case noData(Date)
+    case noResults(Date)
+    case content([TrackerCategory], Date)
 }
 
 struct TrackerCellModel {
@@ -30,7 +51,7 @@ final class TrackerViewModel {
     
     // MARK: - Properties
     
-    private let service: TrackerService
+    private var service: TrackerServiceProtocol
     private var allCategories: [TrackerCategory] = []
     
     private(set) var visibleCategories: [TrackerCategory] = []
@@ -40,13 +61,15 @@ final class TrackerViewModel {
     
     private var currentDate: Date = Date()
     private var currentSearchText: String = ""
+    private var currentFilter: TrackerFilterType = .all
+    
     
     // MARK: - Init
     
-    init(service: TrackerService) {
+    init(service: TrackerServiceProtocol) {
         self.service = service
         
-        service.onUpdate = { [weak self] in
+        self.service.onUpdate = { [weak self] in
             self?.loadTrackers()
         }
     }
@@ -95,9 +118,29 @@ final class TrackerViewModel {
         return visibleCategories[adjustedSection(for: indexPath.section)].trackers[indexPath.row]
     }
     
+    func applyFilter(_ filter: TrackerFilterType) {
+        currentFilter = filter
+        
+        if filter == .today {
+            currentDate = Date()
+        }
+        
+        updateVisibleCategories(date: currentDate, searchText: currentSearchText)
+    }
+    
+    
+    func getCurrentFilter() -> TrackerFilterType {
+        return currentFilter
+    }
+    
+    
+    func isFilterActive() -> Bool {
+        return currentFilter == .completed || currentFilter == .uncompleted
+    }
+    
     func categoryTitle(for section: Int) -> String {
         if isPinnedSection(section) {
-            return "Закреплённые"
+            return Constants.Text.Labels.pinned
         }
         return visibleCategories[adjustedSection(for: section)].title
     }
@@ -170,10 +213,23 @@ final class TrackerViewModel {
     // MARK: - Private Methods
     
     private func updateState() {
-        if visibleCategories.isEmpty && pinnedCategories.isEmpty {
-            onStateChanged?(.empty)
+        let calendar = Calendar.current
+        let selectedWeekday = calendar.component(.weekday, from: currentDate)
+        
+        let hasAnyTrackersOnDate = allCategories.contains { category in
+            category.trackers.contains { tracker in
+                tracker.schedule.contains(selectedWeekday)
+            }
+        }
+        
+        let hasFilteredContent = !visibleCategories.isEmpty || !pinnedCategories.isEmpty
+        
+        if hasFilteredContent {
+            onStateChanged?(.content(visibleCategories, currentDate))
+        } else if !hasAnyTrackersOnDate {
+            onStateChanged?(.noData(currentDate))
         } else {
-            onStateChanged?(.content(visibleCategories))
+            onStateChanged?(.noResults(currentDate))
         }
     }
     
@@ -181,12 +237,27 @@ final class TrackerViewModel {
         let calendar = Calendar.current
         let selectedWeekday = calendar.component(.weekday, from: date)
         let filterText = searchText.lowercased()
+        let completedRecords = service.loadCompletedTrackers()
         
         return allCategories.compactMap { category in
             let filteredTrackers = category.trackers.filter { tracker in
                 let matchesDay = tracker.schedule.contains(selectedWeekday)
-                let matchesSearch = filterText.isEmpty || tracker.title.lowercased().contains(filterText)
-                return matchesDay && matchesSearch
+                let matchesSearch = filterText.isEmpty ||
+                tracker.title.lowercased().contains(filterText)
+                
+                let isCompleted = completedRecords.contains { record in
+                    record.trackerId == tracker.id &&
+                    Calendar.current.isDate(record.date, inSameDayAs: date)
+                }
+                
+                let matchesStatus: Bool
+                switch currentFilter {
+                case .all, .today: matchesStatus = true
+                case .completed: matchesStatus = isCompleted
+                case .uncompleted: matchesStatus = !isCompleted
+                }
+                
+                return matchesDay && matchesSearch && matchesStatus
             }
             
             guard !filteredTrackers.isEmpty else { return nil }
@@ -210,18 +281,15 @@ final class TrackerViewModel {
         }
     }
     
-    private func isTrackerCompleted(_ tracker: Tracker, for date: Date) -> Bool {
-        let completedRecords = service.loadCompletedTrackers()
+    private func makeCellModel(for tracker: Tracker, date: Date) -> TrackerCellModel {
+        let isFutureDate = date > Date()
         
-        return completedRecords.contains { record in
+        let completedRecords = service.loadCompletedTrackers()
+        let isCompleted = completedRecords.contains { record in
             record.trackerId == tracker.id &&
             Calendar.current.isDate(record.date, inSameDayAs: date)
         }
-    }
-    
-    private func makeCellModel(for tracker: Tracker, date: Date) -> TrackerCellModel {
-        let isFutureDate = date > Date()
-        let isCompleted = isTrackerCompleted(tracker, for: date)
+        
         let completedDays = completedDaysCount(for: tracker)
         
         return TrackerCellModel(

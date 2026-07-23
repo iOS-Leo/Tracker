@@ -7,6 +7,7 @@
 
 import UIKit
 import CoreData
+import AppMetricaCore
 
 @main
 class AppDelegate: UIResponder, UIApplicationDelegate {
@@ -32,6 +33,11 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
                 UIColorValueTransformer(),
                 forName: NSValueTransformerName("UIColorValueTransformer")
             )
+        
+        if let configuration = AppMetricaConfiguration(apiKey: "6df49e1f-cc72-41b5-8abc-370500338d5b") {
+                    AppMetrica.activate(with: configuration)
+                }
+        
         return true
     }
     

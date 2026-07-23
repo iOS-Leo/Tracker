@@ -32,29 +32,29 @@ final class DeleteConfirmationViewController: UIViewController {
     private let messageLabel: UILabel = {
         let label = UILabel()
         label.font = .systemFont(ofSize: 13, weight: .regular)
-        label.textColor = .black
+        label.textColor = AppColors.primaryText
         label.textAlignment = .center
         label.numberOfLines = 0
-        label.backgroundColor = .white.withAlphaComponent(0.8)
+        label.backgroundColor = AppColors.secondaryBackground.withAlphaComponent(0.8)
         return label
     }()
     
     private lazy var deleteButton: UIButton = {
         let button = UIButton(type: .system)
-        button.setTitle(Constants.UI.Buttons.delete, for: .normal)
+        button.setTitle(Constants.Text.Buttons.delete, for: .normal)
         button.setTitleColor(.red, for: .normal)
         button.titleLabel?.font = .systemFont(ofSize: 20, weight: .medium)
-        button.backgroundColor = .white.withAlphaComponent(0.8)
+        button.backgroundColor = AppColors.secondaryBackground.withAlphaComponent(0.8)
         button.addTarget(self, action: #selector(deleteTapped), for: .touchUpInside)
         return button
     }()
     
     private lazy var cancelButton: UIButton = {
         let button = UIButton(type: .system)
-        button.setTitle(Constants.UI.Buttons.cancel, for: .normal)
+        button.setTitle(Constants.Text.Buttons.cancel, for: .normal)
         button.setTitleColor(.systemBlue, for: .normal)
         button.titleLabel?.font = .systemFont(ofSize: 20, weight: .semibold)
-        button.backgroundColor = .white
+        button.backgroundColor = AppColors.secondaryBackground
         button.layer.cornerRadius = 16
         button.addTarget(self, action: #selector(cancelTapped), for: .touchUpInside)
         return button

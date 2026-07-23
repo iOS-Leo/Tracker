@@ -1,0 +1,92 @@
+/*
+  Localizable.strings
+  Tracker
+
+  Created by Leo Gabuev on 13.07.2026.
+*/
+
+// MARK: - Screens / Navigation Titles
+"title_trackers" = "Trackers";
+"title_category" = "Category";
+"title_new_category" = "New Category";
+"title_create_tracker" = "Create Tracker";
+"title_new_habit" = "New Habit";
+"title_edit_habit" = "Edit Habit";
+"title_edit_event" = "Edit Event";
+"title_new_event" = "New Irregular Event";
+"title_statistics" = "Statistics";
+
+// MARK: - Onboarding & Empty States
+"onboarding_button_title" = "That's technology!";
+"onboarding_page1_title" = "Track only what you want";
+"onboarding_page2_title" = "Even if it's not water intake or yoga";
+
+"placeholder_search" = "Search";
+"placeholder_tracker_name" = "Enter tracker name";
+"placeholder_category_name" = "Enter category name";
+
+"text_what_to_track" = "What would you like to track?";
+"text_habits_and_events" = "Habits and events can be\ngrouped by meaning";
+"label_nothing_found" = "Nothing found";
+"label_no_stats_data" = "There is nothing to analyze yet";
+"warning_habit_limit" = "38 character limit";
+"label_every_day" = "Every day";
+
+"label_emoji" = "Emoji";
+"label_color" = "Color";
+"label_schedule" = "Schedule";
+"section_pinned" = "Pinned";
+
+// MARK: - Buttons & Controls
+"button_add_category" = "Add Category";
+"button_done" = "Done";
+"button_habit" = "Habit";
+"button_irregular_event" = "Irregular Event";
+"button_create" = "Create";
+"button_cancel" = "Cancel";
+"button_delete" = "Delete";
+"button_edit" = "Edit";
+"button_filters" = "Filters";
+
+// MARK: - Context Menu
+"action_pin" = "Pin";
+"action_unpin" = "Unpin";
+"action_edit" = "Edit";
+"action_delete" = "Delete";
+
+// MARK: - Alerts & Dialogs
+"alert_delete_tracker_confirm" = "Are you sure you want to delete this tracker?";
+"alert_confirm_delete_category" = "Are you sure you don't need this category?";
+
+// MARK: - Filters
+"filter_all" = "All trackers";
+"filter_today" = "Today";
+"filter_completed" = "Completed";
+"filter_uncompleted" = "Uncompleted";
+
+// MARK: - Statistics Metric Labels
+"stat_best_period" = "Best period";
+"stat_perfect_days" = "Perfect days";
+"stat_completed" = "Trackers completed";
+"stat_average" = "Average value";
+
+// MARK: - Days of Week
+"monday" = "Monday";
+"tuesday" = "Tuesday";
+"wednesday" = "Wednesday";
+"thursday" = "Thursday";
+"friday" = "Friday";
+"saturday" = "Saturday";
+"sunday" = "Sunday";
+
+"day_mon_short" = "Mon";
+"day_tue_short" = "Tue";
+"day_wed_short" = "Wed";
+"day_thu_short" = "Thu";
+"day_fri_short" = "Fri";
+"day_sat_short" = "Sat";
+"day_sun_short" = "Sun";
+
+// MARK: - Tab Bar
+"tab_trackers" = "Trackers";
+"tab_statistics" = "Statistics";

@@ -9,7 +9,7 @@ import UIKit
 import CoreData
 import Logging
 
-final class TrackerService {
+ class TrackerService {
     
     // MARK: - Properties
     
@@ -59,7 +59,6 @@ final class TrackerService {
                 _ = try recordStore.createRecord(date: normalizedDate, for: tracker)
             }
         } catch {
-            // Логируй ошибку, чтобы знать, если что-то пошло не так
             AppLogger.logger.error("Ошибка при переключении записи: \(error.localizedDescription)")
         }
     }
@@ -161,5 +160,13 @@ extension TrackerService: TrackerStoreDelegate, TrackerRecordStoreDelegate {
     
     func recordStoreDidUpdate() {
         onUpdate?()
+    }
+}
+
+extension TrackerService: TrackerServiceProtocol {}
+
+extension TrackerService {
+    func getStatisticsViewModel() -> StatisticsViewModel {
+        return StatisticsViewModel(service: self)
     }
 }

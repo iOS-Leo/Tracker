@@ -21,19 +21,19 @@ class BaseTrackerViewController: UIViewController {
     var completedDaysCount: Int = 0
     
     let categoryViewModel: CategorySelectionViewModel
-    private let trackerService: TrackerService
+    private let trackerService: TrackerServiceProtocol
     
     // MARK: - UI Elements
     
-    let titleLabel = UIFactory.makeTitleLabel(text: Constants.UI.Titles.newHabit)
+    let titleLabel = UIFactory.makeTitleLabel(text: Constants.Text.Titles.newHabit)
     
-    let nameTextField = UIFactory.makeTextField(placeholder: Constants.UI.Placeholders.trackerName)
+    let nameTextField = UIFactory.makeTextField(placeholder: Constants.Text.Placeholders.trackerName)
     
     let inputStackView = UIFactory.makeVerticalStackView(spacing: 8)
     
-    lazy var createButton = UIFactory.makePrimaryButton(title: Constants.UI.Buttons.create)
+    lazy var createButton = UIFactory.makePrimaryButton(title: Constants.Text.Buttons.create)
     
-    lazy var cancelButton = UIFactory.makeSecondaryButton(title: Constants.UI.Buttons.cancel)
+    lazy var cancelButton = UIFactory.makeSecondaryButton(title: Constants.Text.Buttons.cancel)
     
     let buttonsStackView = UIFactory.makeHorizontalStackView(spacing: 8, distribution: .fillEqually)
     
@@ -49,7 +49,7 @@ class BaseTrackerViewController: UIViewController {
     
     let warningLabel: UILabel = {
         let label = UILabel()
-        label.text = Constants.UI.Placeholders.habitLimit
+        label.text = Constants.Text.Labels.habitLimit
         label.textColor = .red
         label.font = .systemFont(ofSize: 17, weight: .light)
         label.textAlignment = .center
@@ -63,7 +63,7 @@ class BaseTrackerViewController: UIViewController {
         layout.minimumInteritemSpacing = 5
         layout.minimumLineSpacing = 5
         let collectionView = UICollectionView(frame: .zero, collectionViewLayout: layout)
-        collectionView.backgroundColor = .white
+        collectionView.backgroundColor = AppColors.primaryBackground
         collectionView.translatesAutoresizingMaskIntoConstraints = false
         return collectionView
     }()
@@ -77,7 +77,7 @@ class BaseTrackerViewController: UIViewController {
     }()
     
     // MARK: - Init
-    init(service: TrackerService, categoryViewModel: CategorySelectionViewModel) {
+    init(service: TrackerServiceProtocol, categoryViewModel: CategorySelectionViewModel) {
         self.trackerService = service
         self.categoryViewModel = categoryViewModel
         super.init(nibName: nil, bundle: nil)
@@ -92,7 +92,7 @@ class BaseTrackerViewController: UIViewController {
     
     override func viewDidLoad() {
         super.viewDidLoad()
-        view.backgroundColor = .white
+        view.backgroundColor = AppColors.primaryBackground
         setupBaseUI()
         validateForm()
         nameTextField.delegate = self
@@ -121,7 +121,7 @@ class BaseTrackerViewController: UIViewController {
         additionalValidation()
         
         createButton.isEnabled = isFormValid
-        createButton.backgroundColor = isFormValid ? .black : .gray
+        createButton.backgroundColor = isFormValid ? AppColors.primaryText : UIColor.systemGray3
     }
     
     func setupCollectionController(
@@ -178,7 +178,7 @@ class BaseTrackerViewController: UIViewController {
         view.window?.rootViewController?.dismiss(animated: true, completion: nil)
     }
     
-    // MARK: - Override Methods (переопределяются в наследниках)
+    // MARK: - Override Methods 
     
     func getSchedule() -> [Int] {
         return []
@@ -189,7 +189,8 @@ class BaseTrackerViewController: UIViewController {
     }
     
     func showCategorySelection() {
-        let categoryVM = trackerService.makeCategoryViewModel()
+        guard let realService = trackerService as? TrackerService else { return }
+        let categoryVM = realService.makeCategoryViewModel()
         let categoryVC = CategoryViewController(viewModel: categoryVM)
         categoryVC.modalPresentationStyle = .pageSheet
         categoryVC.selectedCategory = categoryViewModel.selectedCategory
@@ -224,7 +225,10 @@ class BaseTrackerViewController: UIViewController {
     
     func updateDaysCountLabel() {
         guard trackerToEdit != nil else { return }
-        daysCountLabel.text = "\(completedDaysCount) \(pluralizeDays(completedDaysCount))"
+        daysCountLabel.text = String.localizedStringWithFormat(
+            NSLocalizedString("StringKey", comment: "Pluralization for days count"),
+            completedDaysCount
+        )
     }
     
     // MARK: - Private Methods
@@ -269,16 +273,6 @@ class BaseTrackerViewController: UIViewController {
             buttonsStackView.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 20),
             buttonsStackView.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -20),
             buttonsStackView.heightAnchor.constraint(equalToConstant: 60)])
-    }
-    
-    private func pluralizeDays(_ days: Int) -> String {
-        if days % 10 == 1 && days % 100 != 11 {
-            return "день"
-        } else if (2...4).contains(days % 10) && !(12...14).contains(days % 100) {
-            return "дня"
-        } else {
-            return "дней"
-        }
     }
 }
 

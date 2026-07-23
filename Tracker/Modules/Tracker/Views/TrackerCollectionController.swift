@@ -1,3 +1,10 @@
+//
+//  TrackerCollectionController.swift
+//  Tracker
+//
+//  Created by Leo Gabuev on 07.07.2026.
+//
+
 import UIKit
 
 final class TrackerCollectionController: NSObject {
@@ -114,7 +121,8 @@ extension TrackerCollectionController: UICollectionViewDelegateFlowLayout {
             return UICollectionReusableView()
         }
         
-        let title = (indexPath.section == 0) ? Constants.UI.Titles.emoji : Constants.UI.Titles.color
+        // Исправлено: перенаправили пути на новую структуру Constants.Text.Labels
+        let title = (indexPath.section == 0) ? Constants.Text.Labels.emoji : Constants.Text.Labels.color
         header.configure(with: title)
         
         return header

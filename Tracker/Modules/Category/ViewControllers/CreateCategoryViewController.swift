@@ -23,17 +23,18 @@ final class CreateCategoryViewController: UIViewController {
     required init?(coder: NSCoder) {
         nil
     }
+    
     // MARK: - UI Elements
-    private let titleLabel = UIFactory.makeTitleLabel(text: Constants.UI.Titles.newCategory)
+    private let titleLabel = UIFactory.makeTitleLabel(text: Constants.Text.Titles.newCategory)
     
-    private let nameTextField = UIFactory.makeTextField(placeholder: Constants.UI.Placeholders.categoryName)
+    private let nameTextField = UIFactory.makeTextField(placeholder: Constants.Text.Placeholders.categoryName)
     
-    private lazy var doneButton = UIFactory.makePrimaryButton(title: Constants.UI.Buttons.done)
+    private lazy var doneButton = UIFactory.makePrimaryButton(title: Constants.Text.Buttons.done)
     
     // MARK: - Lifecycle
     override func viewDidLoad() {
         super.viewDidLoad()
-        view.backgroundColor = .white
+        view.backgroundColor = AppColors.primaryBackground
         
         setupUI()
         setupActions()
@@ -69,7 +70,7 @@ final class CreateCategoryViewController: UIViewController {
         let isValid = !text.isEmpty
         
         doneButton.isEnabled = isValid
-        doneButton.backgroundColor = isValid ? .black : .gray
+        doneButton.backgroundColor = isValid ? AppColors.primaryText : UIColor.systemGray3
     }
     
     @objc private func doneTapped() {

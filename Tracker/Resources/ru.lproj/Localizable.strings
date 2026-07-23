@@ -1,0 +1,92 @@
+/*
+  Localizable.strings
+  Tracker
+
+  Created by Leo Gabuev on 13.07.2026.
+*/
+
+// MARK: - Screens / Navigation Titles
+"title_trackers" = "Трекеры";
+"title_category" = "Категория";
+"title_new_category" = "Новая категория";
+"title_create_tracker" = "Создание трекера";
+"title_new_habit" = "Новая привычка";
+"title_edit_habit" = "Редактирование привычки";
+"title_edit_event" = "Редактирование события";
+"title_new_event" = "Новое нерегулярное событие";
+"title_statistics" = "Статистика";
+
+// MARK: - Onboarding & Empty States
+"onboarding_button_title" = "Вот это технологии!";
+"onboarding_page1_title" = "Отслеживайте только то, что хотите";
+"onboarding_page2_title" = "Даже если это не литры воды и йога";
+
+"placeholder_search" = "Поиск";
+"placeholder_tracker_name" = "Введите название трекера";
+"placeholder_category_name" = "Введите название категории";
+
+"text_what_to_track" = "Что будем отслеживать?";
+"text_habits_and_events" = "Привычки и события можно\nобъединить по смыслу";
+"label_nothing_found" = "Ничего не найдено";
+"label_no_stats_data" = "Анализировать пока нечего";
+"warning_habit_limit" = "Ограничение 38 символов";
+"label_every_day" = "Каждый день";
+
+"label_emoji" = "Emoji";
+"label_color" = "Цвет";
+"label_schedule" = "Расписание";
+"section_pinned" = "Закреплённые";
+
+// MARK: - Buttons & Controls
+"button_add_category" = "Добавить категорию";
+"button_done" = "Готово";
+"button_habit" = "Привычка";
+"button_irregular_event" = "Нерегулярное событие";
+"button_create" = "Создать";
+"button_cancel" = "Отменить";
+"button_delete" = "Удалить";
+"button_edit" = "Редактировать";
+"button_filters" = "Фильтры";
+
+// MARK: - Context Menu
+"action_pin" = "Закрепить";
+"action_unpin" = "Открепить";
+"action_edit" = "Редактировать";
+"action_delete" = "Удалить";
+
+// MARK: - Alerts & Dialogs
+"alert_delete_tracker_confirm" = "Уверены, что хотите удалить трекер?";
+"alert_confirm_delete_category" = "Эта категория точно не нужна?";
+
+// MARK: - Filters
+"filter_all" = "Все трекеры";
+"filter_today" = "Трекеры на сегодня";
+"filter_completed" = "Завершенные";
+"filter_uncompleted" = "Незавершенные";
+
+// MARK: - Statistics Metric Labels
+"stat_best_period" = "Лучший период";
+"stat_perfect_days" = "Идеальные дни";
+"stat_completed" = "Трекеров завершено";
+"stat_average" = "Среднее значение";
+
+// MARK: - Days of Week
+"monday" = "Понедельник";
+"tuesday" = "Вторник";
+"wednesday" = "Среда";
+"thursday" = "Четверг";
+"friday" = "Пятница";
+"saturday" = "Суббота";
+"sunday" = "Воскресенье";
+
+"day_mon_short" = "Пн";
+"day_tue_short" = "Вт";
+"day_wed_short" = "Ср";
+"day_thu_short" = "Чт";
+"day_fri_short" = "Пт";
+"day_sat_short" = "Сб";
+"day_sun_short" = "Вс";
+
+// MARK: - Tab Bar
+"tab_trackers" = "Трекеры";
+"tab_statistics" = "Статистика";
